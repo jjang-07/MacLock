@@ -29,6 +29,12 @@ MacLock started with one habit: clicking the date and time in the menu bar to ch
 ### Schedules
 Recurring lock windows, such as *weekdays 9:00–12:00*. They can run overnight, such as *22:00–01:00*. When a window opens, MacLock starts a session, or extends the one you're in, so a schedule never cuts a session short.
 
+### AI planning (optional, off by default)
+- **Plan a session:** say what you're working on, such as *"write the intro of my essay."* The AI looks at your apps and past sessions, may ask a question, then proposes which apps to keep open (everything else closes), how long to lock in, and any extra sites to block. You edit and approve it.
+- **Two AIs, plus rules in code:** a second AI checks every proposal against your task before you see it, and MacLock's own code enforces the limits whatever the AI says. The AI can only make a session stricter; it can never end one or unblock anything.
+- **Weekly review:** a short summary of your week's focus with one suggestion.
+- **Your data:** Settings → AI lists exactly what each feature sends. Your API key stays in your Keychain.
+
 ### Stats
 Today's, this week's and all-time focus time, your current and longest streaks, and a 14-day chart. The menu bar popover shows a quick summary, such as *Today: 2h 15m · 🔥 4-day streak*.
 

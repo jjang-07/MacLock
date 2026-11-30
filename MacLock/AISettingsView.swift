@@ -33,6 +33,7 @@ struct AISettingsView: View {
                 }
                 TextField("API address", text: $ai.settings.baseURL)
                 TextField("Model", text: $ai.settings.model)
+                TextField("Checker model", text: $ai.checkerModel)
                 HStack {
                     Button(testing ? "Testing…" : "Test Connection") {
                         testing = true
@@ -42,8 +43,11 @@ struct AISettingsView: View {
                         }
                     }
                     .disabled(!ai.hasKey || testing)
-                    Button("Reset to Defaults") { ai.settings = .defaults }
-                        .disabled(ai.settings == .defaults)
+                    Button("Reset to Defaults") {
+                        ai.settings = .defaults
+                        ai.checkerModel = AIService.defaultCheckerModel
+                    }
+                    .disabled(ai.settings == .defaults && ai.checkerModel == AIService.defaultCheckerModel)
                 }
                 if let testResult {
                     Text(testResult)
@@ -55,6 +59,7 @@ struct AISettingsView: View {
 
             Section("What gets sent") {
                 SentRow(feature: "Weekly focus review", detail: "Your completed sessions: start and end times, length, and whether a schedule started them.")
+                SentRow(feature: "Plan a session", detail: "What you say you're working on, the names of your installed apps, your blocklist, a summary of recent session lengths, and your answers to its questions.")
                 SentRow(feature: "Calendar planning", detail: "Coming later: event times and titles from the calendars you choose.")
                 SentRow(feature: "Blocklist suggestions", detail: "Coming later: names of apps you use and for how long.")
                 Text("Requests go to \(host). If that isn't Anthropic, that service also sees what's sent.")

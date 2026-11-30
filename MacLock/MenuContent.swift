@@ -43,6 +43,7 @@ struct MenuContent: View {
 
 private struct StartSessionView: View {
     @Environment(SessionStore.self) private var store
+    @Environment(\.openWindow) private var openWindow
     @AppStorage("customMinutes") private var customMinutes = 45
     /// A length picked but not yet confirmed.
     @State private var pendingMinutes: Int?
@@ -89,6 +90,16 @@ private struct StartSessionView: View {
                 Spacer()
                 Button("Start") { pendingMinutes = customMinutes }
                     .buttonStyle(.borderedProminent)
+            }
+
+            if AIService.shared.isReady {
+                Button {
+                    openWindow(id: WindowID.plan)
+                    NSApp.activate()
+                } label: {
+                    Label("Plan with AI…", systemImage: "sparkles")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             Text("Once started, a session can't be stopped early.")

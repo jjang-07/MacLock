@@ -69,6 +69,11 @@ final class DaemonClient {
         await call { proxy, reply in proxy.startSession(seconds: seconds) { reply(Self.decode($0)) } } ?? nil
     }
 
+    func startPlannedSession(_ plan: SessionPlan) async -> Session? {
+        guard let data = try? JSONEncoder().encode(plan) else { return nil }
+        return await call { proxy, reply in proxy.startPlannedSession(data) { reply(Self.decode($0)) } } ?? nil
+    }
+
     func extendSession(seconds: Int) async -> Session? {
         await call { proxy, reply in proxy.extendSession(seconds: seconds) { reply(Self.decode($0)) } } ?? nil
     }

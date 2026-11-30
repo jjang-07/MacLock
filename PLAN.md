@@ -288,6 +288,13 @@ Notes from M11:
 - Never blockable: Finder, System Settings, Terminal, MacLock. The AI can only make the blocklist stricter.
 - Checker agent: a second, cheaper model checks each proposal against the rules before it's shown.
 
+✅ Built (AI replies untested until the account has credit).
+- `Shared/IntentAgent.swift`: a tool-use loop (`list_installed_apps`, `get_blocklist`, `get_focus_history`, `ask_user` (max 2), `propose_session`), strict tool schemas, all tool results returned in one message. Each proposal goes to the checker model (structured verdict); a rejection goes back to the planner as an error result, at most twice.
+- `Shared/SessionPlan.swift`: code checks applied whatever the AI says, in the app *and again in the helper*: length 5–480 min, blocklisted apps can't be allowed, made-up bundle IDs dropped, websites normalized.
+- Sessions now carry `allowedApps` and `extraWebsites` (old state files still load). Allowlist mode closes only regular windowed apps; protected apps are never closed.
+- "Plan a Session" window (from the popover when AI is on): task → status lines → the AI's questions → an editable proposal (length, kept apps, extra sites, notes, "Checked" badge) → confirmation → lock in.
+- Tests: 5 agent tests with scripted model replies (questions, rejection and revision, caps, no plan), plan and allowlist tests; 81 total. Live (`Spikes/m18_plan_test.sh`): a planned session closed TextEdit (not allowed), left allowed apps open, blocked its extra site, and cleaned up.
+
 ### M19 — Deep work planner (AI agent)
 - Multi-step tool use: `get_focus_stats`, `get_calendar_events` (EventKit; Google calendars via Internet Accounts), `get_schedules`, `propose_schedule`. Proposes deep-work blocks around the week's events; each one needs the user's approval. Checked by the checker agent too.
 

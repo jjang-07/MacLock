@@ -6,6 +6,9 @@ import Foundation
     /// Starts a session unless one is already active. Replies with the session now in effect.
     func startSession(seconds: Int, reply: @escaping @Sendable (Data?) -> Void)
 
+    /// Starts a session from a JSON-encoded `SessionPlan` (session intent), unless one is active.
+    func startPlannedSession(_ plan: Data, reply: @escaping @Sendable (Data?) -> Void)
+
     /// Adds time to the active session (it can only get longer). Replies with the session, or nil.
     func extendSession(seconds: Int, reply: @escaping @Sendable (Data?) -> Void)
 

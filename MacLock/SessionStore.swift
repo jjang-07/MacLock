@@ -75,6 +75,16 @@ final class SessionStore {
         }
     }
 
+    /// Starts a session tailored to a task. The helper checks the plan again before starting it.
+    func start(plan: SessionPlan) {
+        guard !isActive, !isStarting, helperStatus == .ready else { return }
+        isStarting = true
+        Task {
+            apply(await daemon.startPlannedSession(plan))
+            isStarting = false
+        }
+    }
+
     /// Seconds left to undo a session started by mistake (0 when it can't be undone).
     var undoSecondsLeft: Int { session?.undoSecondsLeft(at: now) ?? 0 }
 

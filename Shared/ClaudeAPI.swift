@@ -15,11 +15,14 @@ nonisolated enum ClaudeAPI {
 
     struct Message: Encodable, Equatable, Sendable {
         let role: String
-        let content: String
-        static func user(_ text: String) -> Message { Message(role: "user", content: text) }
+        /// A string, or an array of content blocks (text, tool_use, tool_result).
+        let content: JSONValue
+        static func user(_ text: String) -> Message { Message(role: "user", content: .string(text)) }
     }
 
     struct Reply: Equatable, Sendable {
+        /// The content blocks as sent, to echo back unchanged in the next request of a tool loop.
+        var content: [JSONValue] = []
         let text: String
         let stopReason: String?
         let inputTokens: Int
@@ -60,11 +63,13 @@ nonisolated enum ClaudeAPI {
         let system: String?
         let messages: [Message]
         let output_config: OutputConfig?
+        let tools: [JSONValue]?
     }
 
     /// `schema`: when set, the reply's text is JSON matching it (structured outputs).
+    /// `tools`: tool definitions for a tool-use loop. `model`: overrides the settings' model.
     static func request(settings: Settings, key: String, system: String?, messages: [Message], maxTokens: Int = 4000,
-                        schema: JSONValue? = nil) throws -> URLRequest {
+                        schema: JSONValue? = nil, tools: [JSONValue]? = nil, model: String? = nil) throws -> URLRequest {
         let base = settings.baseURL.trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         guard let url = URL(string: base + "/messages"), let scheme = url.scheme, scheme == "https" || scheme == "http", url.host != nil else {
             throw Failure.badURL
@@ -74,15 +79,15 @@ nonisolated enum ClaudeAPI {
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         request.setValue(key, forHTTPHeaderField: "x-api-key")
         request.setValue(version, forHTTPHeaderField: "anthropic-version")
-        request.httpBody = try JSONEncoder().encode(Body(model: settings.model, max_tokens: maxTokens, system: system, messages: messages,
-                                                         output_config: schema.map { .init(format: .init(schema: $0)) }))
+        request.httpBody = try JSONEncoder().encode(Body(model: model ?? settings.model, max_tokens: maxTokens, system: system, messages: messages,
+                                                         output_config: schema.map { .init(format: .init(schema: $0)) },
+                                                         tools: tools))
         return request
     }
 
     private struct ResponseBody: Decodable {
-        struct Block: Decodable { let type: String; let text: String? }
         struct Usage: Decodable { let input_tokens: Int?; let output_tokens: Int? }
-        let content: [Block]
+        let content: [JSONValue]
         let stop_reason: String?
         let usage: Usage?
     }
@@ -104,8 +109,8 @@ nonisolated enum ClaudeAPI {
         guard let body = try? JSONDecoder().decode(ResponseBody.self, from: data) else { throw Failure.unreadable }
         if body.stop_reason == "refusal" { throw Failure.refused }
         if body.stop_reason == "max_tokens" { throw Failure.truncated }
-        let text = body.content.filter { $0.type == "text" }.compactMap(\.text).joined()
-        return Reply(text: text, stopReason: body.stop_reason,
+        let text = body.content.filter { $0["type"]?.string == "text" }.compactMap { $0["text"]?.string }.joined()
+        return Reply(content: body.content, text: text, stopReason: body.stop_reason,
                      inputTokens: body.usage?.input_tokens ?? 0, outputTokens: body.usage?.output_tokens ?? 0)
     }
 }

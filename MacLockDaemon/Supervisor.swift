@@ -61,7 +61,7 @@ final class Supervisor: @unchecked Sendable {   // all state is confined to `que
         // Every tick during a session (undoes edits within a second); now and then otherwise,
         // which also cleans up a block left behind by a crash.
         if session != nil || tickCount % 5 == 0 || session == nil && hostsWasActive {
-            hosts.reconcile(domains: session != nil ? config.current.websites : [])
+            hosts.reconcile(domains: session.map { config.current.websites + $0.extraWebsites } ?? [])
         }
         hostsWasActive = session != nil
 

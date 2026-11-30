@@ -1,7 +1,8 @@
 import AppKit
 import os
 
-/// Closes blocklisted apps during a session.
+/// Closes blocklisted apps during a session (and, for a session planned around a task, every
+/// app it doesn't need).
 /// - Already running at session start: asked to quit (so they can save), force-quit after 2s.
 /// - Launched during the session: force-quit immediately, before a window can show.
 final class AppBlocker: Enforcer {
@@ -46,7 +47,9 @@ final class AppBlocker: Enforcer {
     }
 
     private func blockIfListed(_ app: NSRunningApplication, graceful: Bool) {
-        guard AppBlocklist.shouldBlock(app.bundleIdentifier, blocklist: blocklist) else { return }
+        // Allowlist mode only closes ordinary windowed apps, never background helpers or agents.
+        let allowlist = app.activationPolicy == .regular ? session?.allowedApps : nil
+        guard AppBlocklist.shouldBlock(app.bundleIdentifier, blocklist: blocklist, allowlist: allowlist) else { return }
         let name = app.localizedName ?? app.bundleIdentifier ?? "App"
         Self.log.info("Blocking \(name, privacy: .public) (\(graceful ? "quit" : "force quit", privacy: .public))")
 

@@ -55,6 +55,11 @@ final class DaemonService: NSObject, NSXPCListenerDelegate, MacLockDaemonProtoco
         reply(Self.encode(authority.start(seconds: seconds)))
     }
 
+    func startPlannedSession(_ plan: Data, reply: @escaping @Sendable (Data?) -> Void) {
+        guard let plan = try? JSONDecoder().decode(SessionPlan.self, from: plan) else { return reply(Self.encode(authority.current())) }
+        reply(Self.encode(authority.start(plan: plan, config: config.current)))
+    }
+
     func extendSession(seconds: Int, reply: @escaping @Sendable (Data?) -> Void) {
         reply(Self.encode(authority.extend(bySeconds: seconds)))
     }

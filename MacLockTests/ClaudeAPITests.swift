@@ -29,7 +29,9 @@ struct ClaudeAPITests {
     @Test func readsTextAndUsage() throws {
         let json = #"{"content":[{"type":"thinking","thinking":""},{"type":"text","text":"Hello "},{"type":"text","text":"there"}],"stop_reason":"end_turn","usage":{"input_tokens":12,"output_tokens":3}}"#
         let reply = try ClaudeAPI.parse(status: 200, data: Data(json.utf8))
-        #expect(reply == ClaudeAPI.Reply(text: "Hello there", stopReason: "end_turn", inputTokens: 12, outputTokens: 3))
+        #expect(reply.text == "Hello there")
+        #expect(reply.stopReason == "end_turn" && reply.inputTokens == 12 && reply.outputTokens == 3)
+        #expect(reply.content.count == 3)
     }
 
     @Test func explainsCommonErrors() {

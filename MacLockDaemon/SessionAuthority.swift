@@ -29,13 +29,22 @@ final class SessionAuthority: Sendable {
     /// Starts a session unless one is active; returns whichever is now in effect.
     func start(seconds: Int, now: Date = Date()) -> Session? {
         guard seconds > 0, seconds <= 24 * 3600 else { return current(now: now) }
-        return state.withLock { session in
+        return begin(Session(start: now, duration: .seconds(seconds)), now: now)
+    }
+
+    /// Starts a session tailored to a task (its own app allowlist and extra websites). The plan is
+    /// checked again here, so the helper never relies on the app having done it.
+    func start(plan: SessionPlan, config: BlockConfig, now: Date = Date()) -> Session? {
+        begin(plan.enforced(against: config).plan.session(start: now), now: now)
+    }
+
+    private func begin(_ new: Session, now: Date) -> Session? {
+        state.withLock { session in
             Self.expireIfOver(&session, now: now)
             if let s = session, s.isActive(at: now) { return s }   // can't replace or shorten
-            let new = Session(start: now, duration: .seconds(seconds))
             session = new
             Self.save(new)
-            log.info("Started \(seconds)s session")
+            log.info("Started \(Int(new.totalSeconds))s session\(new.allowedApps != nil ? " (allowlist mode)" : "", privacy: .public)")
             return new
         }
     }

@@ -24,6 +24,12 @@ struct MacLockApp: App {
         .windowResizability(.contentSize)
         .defaultLaunchBehavior(.suppressed)
 
+        Window("Plan a Session", id: WindowID.plan) {
+            PlanSessionView()
+        }
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
+
         Window("Set Up MacLock", id: WindowID.setup) {
             SetupView()
         }
@@ -52,6 +58,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 let before = store.undoSecondsLeft
                 let undone = await store.debugRequestUndo()
                 Logger(subsystem: MacLockID.app, category: "Debug").notice("Undo at \(undoAfter)s (app saw \(before)s left): \(undone ? "undone" : "refused", privacy: .public)")
+            }
+        }
+        // `--args -plan-file /path/plan.json`: starts a session from a SessionPlan, as "Plan with AI" would.
+        if let path = UserDefaults.standard.string(forKey: "plan-file"),
+           let data = FileManager.default.contents(atPath: path),
+           let plan = try? JSONDecoder().decode(SessionPlan.self, from: data) {
+            store.start(plan: plan)
+        }
+        // `--args -debug-end-after 40`: ends the session after N seconds (debug builds only).
+        let endAfter = UserDefaults.standard.integer(forKey: "debug-end-after")
+        if endAfter > 0 {
+            Task {
+                try? await Task.sleep(for: .seconds(endAfter))
+                store.debugEnd()
             }
         }
         // `--args -extend-seconds 900`: extends the running session (the "+15 min" button).
@@ -109,6 +129,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 enum WindowID {
     static let settings = "settings"
     static let setup = "setup"
+    static let plan = "plan"
 }
 
 /// Lock icon when idle; filled lock plus countdown during a session.

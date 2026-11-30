@@ -17,8 +17,11 @@ nonisolated enum AppBlocklist {
         "com.apple.dt.Xcode",
     ]
 
-    static func shouldBlock(_ bundleID: String?, blocklist: some Sequence<String>) -> Bool {
+    /// `allowlist`: session intent mode, where anything not on it is blocked too.
+    static func shouldBlock(_ bundleID: String?, blocklist: some Sequence<String>, allowlist: Set<String>? = nil) -> Bool {
         guard let bundleID, !protected.contains(bundleID) else { return false }
-        return blocklist.contains(bundleID)
+        if blocklist.contains(bundleID) { return true }
+        if let allowlist { return !allowlist.contains(bundleID) }
+        return false
     }
 }

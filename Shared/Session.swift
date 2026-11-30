@@ -11,29 +11,48 @@ nonisolated struct Session: Codable, Equatable, Sendable, Identifiable {
     let start: Date
     let end: Date
     let source: Source
+    /// Session intent (M18): when set, every app except these (and the protected system apps) is
+    /// blocked, on top of the usual blocklist. nil = the usual blocklist only.
+    let allowedApps: Set<String>?
+    /// Websites blocked for this session only, on top of the usual list.
+    let extraWebsites: [String]
 
-    init(id: UUID = UUID(), start: Date, duration: Duration, source: Source = .manual) {
-        self.id = id
-        self.start = start
-        self.end = start.addingTimeInterval(TimeInterval(duration.components.seconds))
-        self.source = source
+    init(id: UUID = UUID(), start: Date, duration: Duration, source: Source = .manual,
+         allowedApps: Set<String>? = nil, extraWebsites: [String] = []) {
+        self.init(id: id, start: start, end: start.addingTimeInterval(TimeInterval(duration.components.seconds)),
+                  source: source, allowedApps: allowedApps, extraWebsites: extraWebsites)
     }
 
-    private init(id: UUID, start: Date, end: Date, source: Source) {
+    private init(id: UUID, start: Date, end: Date, source: Source, allowedApps: Set<String>?, extraWebsites: [String]) {
         self.id = id
         self.start = start
         self.end = end
         self.source = source
+        self.allowedApps = allowedApps
+        self.extraWebsites = extraWebsites
+    }
+
+    /// Sessions saved before M18 have no per-session rules.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        start = try c.decode(Date.self, forKey: .start)
+        end = try c.decode(Date.self, forKey: .end)
+        source = try c.decode(Source.self, forKey: .source)
+        allowedApps = try c.decodeIfPresent(Set<String>.self, forKey: .allowedApps)
+        extraWebsites = try c.decodeIfPresent([String].self, forKey: .extraWebsites) ?? []
     }
 
     /// The same session moved in time, e.g. to undo a change to the system clock.
     func shifted(by seconds: TimeInterval) -> Session {
-        Session(id: id, start: start.addingTimeInterval(seconds), end: end.addingTimeInterval(seconds), source: source)
+        Session(id: id, start: start.addingTimeInterval(seconds), end: end.addingTimeInterval(seconds), source: source,
+                allowedApps: allowedApps, extraWebsites: extraWebsites)
     }
 
     /// The same session ending at `newEnd`, if that's later. A session never gets shorter.
     func extended(to newEnd: Date) -> Session {
-        newEnd > end ? Session(id: id, start: start, end: newEnd, source: source) : self
+        newEnd > end ? Session(id: id, start: start, end: newEnd, source: source,
+                               allowedApps: allowedApps, extraWebsites: extraWebsites) : self
     }
 
     var totalSeconds: TimeInterval { end.timeIntervalSince(start) }
