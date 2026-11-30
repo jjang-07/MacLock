@@ -15,6 +15,8 @@ struct MenuContent: View {
                     .disabled(store.helperStatus != .ready || store.isStarting)
             }
 
+            StatsFooter()
+
             Divider()
 
             HStack {
@@ -28,6 +30,7 @@ struct MenuContent: View {
         }
         .padding()
         .frame(width: 280)
+        .onAppear { store.reloadStats() }
     }
 
     private func openSettings() {
@@ -150,5 +153,23 @@ private struct ActiveSessionView: View {
                 .font(.caption)
             #endif
         }
+    }
+}
+
+/// "Today: 2h 15m · 🔥 4-day streak"
+private struct StatsFooter: View {
+    @Environment(SessionStore.self) private var store
+
+    var body: some View {
+        let stats = store.stats
+        HStack(spacing: 4) {
+            Text("Today: \(FocusStats.format(stats.today))")
+            if stats.currentStreak > 0 {
+                Text("· 🔥 \(stats.currentStreak)-day streak")
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .monospacedDigit()
     }
 }

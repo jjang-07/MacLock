@@ -21,10 +21,7 @@ final class SessionAuthority: Sendable {
     /// The active session, or nil (an expired one is cleared).
     func current(now: Date = Date()) -> Session? {
         state.withLock { session in
-            if let s = session, !s.isActive(at: now) {
-                session = nil
-                Self.save(nil)
-            }
+            Self.expireIfOver(&session, now: now)
             return session
         }
     }
@@ -33,6 +30,7 @@ final class SessionAuthority: Sendable {
     func start(seconds: Int, now: Date = Date()) -> Session? {
         guard seconds > 0, seconds <= 24 * 3600 else { return current(now: now) }
         return state.withLock { session in
+            Self.expireIfOver(&session, now: now)
             if let s = session, s.isActive(at: now) { return s }   // can't replace or shorten
             let new = Session(start: now, duration: .seconds(seconds))
             session = new
@@ -62,6 +60,7 @@ final class SessionAuthority: Sendable {
     func cover(until end: Date, source: Session.Source, now: Date = Date()) {
         guard now >= schedulesSuppressedUntil.withLock({ $0 }) else { return }
         state.withLock { session in
+            Self.expireIfOver(&session, now: now)
             if let s = session, s.isActive(at: now) {
                 guard s.end < end else { return }
                 session = s.extended(to: end)
@@ -93,6 +92,15 @@ final class SessionAuthority: Sendable {
         }
         if let suppressUntil { schedulesSuppressedUntil.withLock { $0 = suppressUntil } }
         log.info("Session ended early (debug)")
+    }
+
+    /// Clears a session whose time is up, logging it as completed. Sessions ended early (debug
+    /// only) don't count. Must be called inside `state.withLock`.
+    private static func expireIfOver(_ session: inout Session?, now: Date) {
+        guard let s = session, now >= s.end else { return }
+        StatsLog.append(FocusRecord(s))
+        session = nil
+        save(nil)
     }
 
     // MARK: Persistence

@@ -16,6 +16,8 @@ final class SessionStore {
     private(set) var isStarting = false
     /// The blocklists, as last read from the daemon (defaults until then).
     private(set) var config: BlockConfig = .defaults
+    /// Focus totals and streaks, from the daemon's log of completed sessions.
+    private(set) var stats: FocusStats = .empty
 
     private var ticker: Task<Void, Never>?
     private var syncTask: Task<Void, Never>?
@@ -37,6 +39,7 @@ final class SessionStore {
     /// Call once at launch: registers the daemon and resumes any session it holds.
     func connect() {
         checkHelper()
+        reloadStats()
         // Keep in step with the daemon (e.g. a session started by a schedule, or after approval).
         syncTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -44,6 +47,12 @@ final class SessionStore {
                 try? await Task.sleep(for: .seconds(5), tolerance: .seconds(1))
             }
         }
+    }
+
+    /// Re-reads the session log (root-owned but world-readable) and recomputes the stats.
+    func reloadStats() {
+        let records = (try? Data(contentsOf: DaemonPaths.statsFile)).map(FocusRecord.parseLog) ?? []
+        stats = FocusStats(records: records, now: Date())
     }
 
     func checkHelper() {
@@ -143,5 +152,10 @@ final class SessionStore {
         enforcers.forEach { $0.deactivate() }
         session = nil
         now = Date()
+        // The daemon logs the session as it expires; give it a moment.
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            reloadStats()
+        }
     }
 }

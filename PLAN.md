@@ -239,6 +239,8 @@ Notes from M11:
 
 **Done when:** stats show correct totals after a few test sessions.
 
+✅ DONE. The daemon logs a session when it expires (also if it expired while the Mac was off); early debug ends aren't counted. The app reads `sessions.jsonl` directly (root-owned, 644). `FocusStats` splits sessions across midnight and counts a streak through yesterday until today has focus time. Live test (`Spikes/m12_live_test.sh`): two 1-minute sessions each added one line, and the popover and Stats tab showed the right totals.
+
 ### M13 — Hardening & polish
 - Onboarding flow for first launch: helper approval, Accessibility, Shortcuts, browser DNS advice.
 - **Self-healing:** if the LaunchAgent gets unregistered, the daemon re-launches the app in the user's session (`launchctl asuser <uid> open -a MacLock`).

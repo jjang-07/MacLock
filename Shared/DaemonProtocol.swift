@@ -27,5 +27,7 @@ nonisolated enum DaemonPaths {
     /// Root-owned, mode 600: a normal user can't read or edit the session.
     static let stateDirectory = URL(fileURLWithPath: "/Library/Application Support/MacLock", isDirectory: true)
     static let stateFile = stateDirectory.appendingPathComponent("state.json")
+    /// Completed sessions, one JSON `FocusRecord` per line. Root-owned, mode 644 so the app can read it.
+    static let statsFile = stateDirectory.appendingPathComponent("sessions.jsonl")
     static let plistName = "com.maclock.daemon.plist"
 }
