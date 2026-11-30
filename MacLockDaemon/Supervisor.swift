@@ -135,7 +135,8 @@ final class Supervisor: @unchecked Sendable {   // all state is confined to `que
         if FileManager.default.fileExists(atPath: installedAppURL.path) { return installedAppURL }
         var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
         guard proc_pidpath(getpid(), &buffer, UInt32(buffer.count)) > 0 else { return nil }
-        let moved = Self.appBundle(containing: URL(fileURLWithPath: String(cString: buffer)))
+        let path = String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+        let moved = Self.appBundle(containing: URL(fileURLWithPath: path))
         return FileManager.default.fileExists(atPath: moved.path) ? moved : nil
     }
 

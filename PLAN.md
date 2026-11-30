@@ -250,6 +250,17 @@ Notes from M11:
 
 **Done when:** a full day of real use with no bugs or bypasses you notice.
 
+**Progress:**
+- ✅ Setup guide (`SetupView`) opens on first launch: helper, Accessibility (now adds MacLock to the list with the system prompt), Shortcuts, and tips (browser DNS cache, phone, menu bar managers). The same checks stay in Settings → General.
+- ✅ Self-healing relaunch: already done by the supervisor (M8); no separate LaunchAgent needed.
+- ✅ Moving or deleting the app mid-session (`Spikes/m13_delete_test.sh`): the daemon follows a moved app via `proc_pidpath` and relaunches it from there; if the app is deleted, it stays alive, keeps the website block until the session ends, then cleans up. It only exits for a *replaced* binary (reinstall), never a missing one.
+- ✅ Lost helper: after the app was opened from another folder and deleted, launchd can't start the helper from a fresh copy (EX_CONFIG 78). The app now notices (no XPC answer for ~15 s), unregisters and registers again (`Spikes/m13_repair_test.sh`). XPC calls time out after 4 s.
+- ✅ Fixed a crash: XPC error/invalidation handlers ran off the main thread inside main-actor closures, so Swift 6's isolation check trapped whenever the helper was unreachable.
+- ✅ App icon (`scripts/make_icon.swift` → `Resources/AppIcon.icns`) and a third menu bar state (lock with ⚠︎ while the helper isn't allowed).
+- ✅ Release build: compiles warning-free, signed with the team ID; none of the debug hooks or the debug end button are in either binary.
+- ⏳ Release build end-to-end: needs a real session started from the menu (release has no test hooks and no way out).
+- ⏳ A full day of real use.
+
 ### M14 — (Later) Distribution
 - Paid Apple Developer account → Developer ID signing → notarization (`notarytool`) → a DMG. Optionally Sparkle for updates.
 - Re-check the clock overlay and NC watchdog on each new macOS release, since they rely on undocumented behavior.

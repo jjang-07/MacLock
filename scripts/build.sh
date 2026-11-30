@@ -40,6 +40,7 @@ mv "$APP/Contents/MacOS/"*.dSYM "$OUT/" 2>/dev/null || true
 
 echo "▸ Bundling"
 cp LaunchServices/com.maclock.daemon.plist "$APP/Contents/Library/LaunchDaemons/"
+mkdir -p "$APP/Contents/Resources" && cp Resources/AppIcon.icns "$APP/Contents/Resources/"   # from scripts/make_icon.swift
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -49,6 +50,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<key>CFBundleName</key><string>MacLock</string>
 	<key>CFBundleDisplayName</key><string>MacLock</string>
 	<key>CFBundleExecutable</key><string>MacLock</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleShortVersionString</key><string>$VERSION</string>
 	<key>CFBundleVersion</key><string>$BUILD</string>

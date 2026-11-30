@@ -80,7 +80,7 @@ private struct ScheduleRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Toggle("", isOn: Binding(get: { schedule.enabled }, set: onToggle))
+            Toggle("", isOn: Binding(get: { schedule.enabled }, set: { onToggle($0) }))
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)

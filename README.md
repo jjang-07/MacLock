@@ -147,6 +147,7 @@ MacLock is designed to make breaking a session **slow and annoying, never effort
 - **You're an admin on your own Mac.** With Terminal and your password you could unload the helper. [`RECOVERY.md`](RECOVERY.md) documents exactly how, for when something has genuinely gone wrong.
 - **Browsers cache connections.** A website added *in the middle of* a session may keep loading in an already-open tab until you quit and reopen the browser. This applies to Chromium-based browsers in particular. Sites on your list when the session starts are blocked right away.
 - **Do Not Disturb depends on your Shortcuts.** If you had Do Not Disturb on before a session, it's turned off when the session ends.
+- **Deleting MacLock mid-session** stops the clock and app blocking, but the helper keeps blocking websites until the session would have ended, then cleans up.
 - **Undocumented macOS behavior.** The Notification Center blocking depends on internals that a macOS update could change.
 
 ## Privacy

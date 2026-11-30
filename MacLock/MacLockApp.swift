@@ -23,6 +23,12 @@ struct MacLockApp: App {
         }
         .windowResizability(.contentSize)
         .defaultLaunchBehavior(.suppressed)
+
+        Window("Set Up MacLock", id: WindowID.setup) {
+            SetupView()
+        }
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
     }
 }
 
@@ -75,19 +81,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 enum WindowID {
     static let settings = "settings"
+    static let setup = "setup"
 }
 
 /// Lock icon when idle; filled lock plus countdown during a session.
 private struct MenuBarLabel: View {
     let store: SessionStore
+    @Environment(\.openWindow) private var openWindow
+    @AppStorage(SetupView.doneKey) private var setupDone = false
 
     var body: some View {
-        if store.isActive {
-            Image(systemName: "lock.fill")
-            Text(Countdown.format(store.remaining))
-                .monospacedDigit()
-        } else {
-            Image(systemName: "lock.open")
+        Group {
+            if store.isActive {
+                Image(systemName: "lock.fill")
+                Text(Countdown.format(store.remaining))
+                    .monospacedDigit()
+            } else if store.helperStatus == .ready {
+                Image(systemName: "lock.open")
+            } else {
+                // Sessions can't start until the helper is allowed.
+                Image(systemName: "lock.trianglebadge.exclamationmark")
+            }
+        }
+        // The label exists from launch, so it's the place to open the first-launch guide.
+        .task {
+            guard !setupDone, !store.isActive else { return }
+            openWindow(id: WindowID.setup)
+            NSApp.activate()
         }
     }
 }
