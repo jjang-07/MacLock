@@ -19,9 +19,10 @@ final class Supervisor: @unchecked Sendable {   // all state is confined to `que
     private var tickCount = 0
     private var hostsWasActive = false
 
-    /// The app bundle this daemon is embedded in: …/MacLock.app/Contents/MacOS/MacLockDaemon.
-    private let appURL: URL
+    /// Where the app was installed when this daemon started: …/MacLock.app/Contents/MacOS/MacLockDaemon.
+    private let installedAppURL: URL
     private let executableURL: URL
+    private var reportedMissingApp = false
     private let executableInode: ino_t?
 
     init(authority: SessionAuthority, config: ConfigStore) {
@@ -30,9 +31,9 @@ final class Supervisor: @unchecked Sendable {   // all state is confined to `que
         // Not argv[0]: launchd starts the daemon with a path relative to the app bundle.
         executableURL = (Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0]))
             .resolvingSymlinksInPath()
-        appURL = executableURL.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        installedAppURL = Self.appBundle(containing: executableURL)
         executableInode = Self.inode(of: executableURL)
-        log.info("Daemon binary \(self.executableURL.path, privacy: .public), app \(self.appURL.path, privacy: .public)")
+        log.info("Daemon binary \(self.executableURL.path, privacy: .public), app \(self.installedAppURL.path, privacy: .public)")
     }
 
     func start() {
@@ -75,6 +76,13 @@ final class Supervisor: @unchecked Sendable {   // all state is confined to `que
         guard !Self.isProcessRunning(named: "MacLock", uid: user.uid) else { return }
         guard Date().timeIntervalSince(lastLaunchAttempt) > 3 else { return }
         lastLaunchAttempt = Date()
+        guard let appURL = currentAppURL() else {
+            // Deleted mid-session: keep blocking websites until the session ends, then clean up.
+            if !reportedMissingApp { log.error("MacLock.app is gone; enforcing the website block until the session ends") }
+            reportedMissingApp = true
+            return
+        }
+        reportedMissingApp = false
 
         log.notice("MacLock isn't running during a session; relaunching it for uid \(user.uid)")
         // `open` goes through LaunchServices, so there's never a second copy of the app. It must
@@ -121,12 +129,28 @@ final class Supervisor: @unchecked Sendable {   // all state is confined to `que
         }
     }
 
+    /// The app bundle to relaunch. Follows the app if it was moved (e.g. to the Trash), since
+    /// the kernel tracks this process's own binary by file, not by path. nil once it's deleted.
+    private func currentAppURL() -> URL? {
+        if FileManager.default.fileExists(atPath: installedAppURL.path) { return installedAppURL }
+        var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
+        guard proc_pidpath(getpid(), &buffer, UInt32(buffer.count)) > 0 else { return nil }
+        let moved = Self.appBundle(containing: URL(fileURLWithPath: String(cString: buffer)))
+        return FileManager.default.fileExists(atPath: moved.path) ? moved : nil
+    }
+
+    private static func appBundle(containing executable: URL) -> URL {
+        executable.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    }
+
     // MARK: Updates
 
     /// When the app is reinstalled, launchd keeps running the old daemon. Exit so launchd
     /// (KeepAlive) starts the new binary. The session is on disk, so nothing is lost.
+    /// If the binary is simply gone (the app was moved or deleted), keep running: exiting would
+    /// leave nothing to finish the session and remove the website block.
     private func exitIfReplaced() {
-        guard let executableInode, Self.inode(of: executableURL) != executableInode else { return }
+        guard let executableInode, let now = Self.inode(of: executableURL), now != executableInode else { return }
         log.notice("Daemon binary was replaced; exiting so launchd starts the new one")
         exit(0)
     }

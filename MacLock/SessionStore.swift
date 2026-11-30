@@ -20,6 +20,8 @@ final class SessionStore {
     private(set) var stats: FocusStats = .empty
 
     private var ticker: Task<Void, Never>?
+    /// Consecutive syncs where the helper was registered but didn't answer.
+    private var unreachableCount = 0
     private var syncTask: Task<Void, Never>?
     private let daemon: DaemonClient
     private let enforcers: [any Enforcer]
@@ -111,7 +113,12 @@ final class SessionStore {
         if let latest = await daemon.blockConfig() { applyConfig(latest) }
         // nil = daemon unreachable: keep enforcing whatever we last knew.
         if let current = await daemon.currentSession() {
+            unreachableCount = 0
             apply(current)
+        } else {
+            unreachableCount += 1
+            // ~15 s without an answer, then once a minute. Re-registering doesn't touch the saved session.
+            if unreachableCount % 12 == 3 { helperStatus = await daemon.repair() }
         }
     }
 

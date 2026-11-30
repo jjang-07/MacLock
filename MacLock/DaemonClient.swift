@@ -11,7 +11,7 @@ final class DaemonClient {
         case unavailable(String)
     }
 
-    private static let log = Logger(subsystem: MacLockID.app, category: "DaemonClient")
+    nonisolated private static let log = Logger(subsystem: MacLockID.app, category: "DaemonClient")
     private let service = SMAppService.daemon(plistName: DaemonPaths.plistName)
     private var connection: NSXPCConnection?
 
@@ -34,6 +34,29 @@ final class DaemonClient {
         @unknown default:
             return .unavailable("Unknown helper status")
         }
+    }
+
+    /// Registered but unreachable: launchd can lose track of the app bundle if it was moved or
+    /// deleted and reinstalled (the job fails with EX_CONFIG). Registering again points it at
+    /// this copy of the app.
+    func repair() async -> Status {
+        Self.log.notice("Helper is registered but not answering; registering it again")
+        // `unregister()` can hang when launchd has lost the job, so don't await it; wait for the
+        // status to change instead, then register this copy fresh (no new approval needed).
+        service.unregister { @Sendable error in
+            if let error { Self.log.error("Unregister failed: \(error.localizedDescription, privacy: .public)") }
+        }
+        for _ in 0..<20 where service.status == .enabled {
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+        // The status this process sees can stay stale, so register regardless of what it says.
+        do {
+            try service.register()
+            Self.log.notice("Re-registered the helper")
+        } catch {
+            Self.log.error("Re-register failed: \(error.localizedDescription, privacy: .public)")
+        }
+        return ensureRegistered()
     }
 
     func openLoginItemsSettings() {
@@ -75,12 +98,17 @@ final class DaemonClient {
         let connection = connect()
         return await withCheckedContinuation { continuation in
             let once = ResumeOnce(continuation)
-            let proxy = connection.remoteObjectProxyWithErrorHandler { error in
+            let proxy = connection.remoteObjectProxyWithErrorHandler { @Sendable error in
                 Self.log.error("XPC error: \(error.localizedDescription, privacy: .public)")
                 once.resume(nil)
             } as? MacLockDaemonProtocol
             guard let proxy else { return once.resume(nil) }
             body(proxy) { once.resume($0) }
+            // A registered daemon that launchd can't start never answers; don't wait forever.
+            Task {
+                try? await Task.sleep(for: .seconds(4))
+                once.resume(nil)
+            }
         }
     }
 
@@ -88,7 +116,7 @@ final class DaemonClient {
         if let connection { return connection }
         let connection = NSXPCConnection(machServiceName: MacLockID.daemon, options: .privileged)
         connection.remoteObjectInterface = NSXPCInterface(with: MacLockDaemonProtocol.self)
-        connection.invalidationHandler = { [weak self] in
+        connection.invalidationHandler = { @Sendable [weak self] in
             Task { @MainActor in self?.connection = nil }
         }
         connection.resume()
