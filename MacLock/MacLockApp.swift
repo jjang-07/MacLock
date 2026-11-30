@@ -51,6 +51,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 store.extend(by: .seconds(extendBy))
             }
         }
+        // `--args -ai-test YES`: runs Settings → AI → Test Connection and logs the result.
+        if UserDefaults.standard.bool(forKey: "ai-test") {
+            Task {
+                let result = await AIService.shared.testConnection()
+                Logger(subsystem: MacLockID.app, category: "Debug").notice("AI test: \(result, privacy: .public)")
+            }
+        }
         // `--args -test-schedule-in 2 -test-schedule-length 3`: adds a schedule for today starting
         // in 2 minutes and lasting 3. `--args -remove-schedules YES`: tries to delete all schedules.
         let defaults = UserDefaults.standard

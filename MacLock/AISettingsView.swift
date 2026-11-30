@@ -1,0 +1,81 @@
+import SwiftUI
+
+/// Settings → AI: off by default, key in the Keychain, and a plain list of what would be sent.
+struct AISettingsView: View {
+    @State private var ai = AIService.shared
+    @State private var keyField = ""
+    @State private var testResult: String?
+    @State private var testing = false
+
+    var body: some View {
+        @Bindable var ai = ai
+        Form {
+            Section {
+                Toggle("Use AI features", isOn: $ai.enabled)
+                Text("Off by default. When on, MacLock sends only what's listed below to the AI service, and only when you ask for a review or suggestions. The AI can suggest things; it can never end a session or loosen your rules.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("Connection") {
+                HStack {
+                    if ai.hasKey {
+                        Label("API key saved in your Keychain", systemImage: "key.fill")
+                        Spacer()
+                        Button("Remove", role: .destructive) { ai.removeKey(); testResult = nil }
+                    } else {
+                        SecureField("API key", text: $keyField)
+                        Button("Save") {
+                            if ai.saveKey(keyField) { keyField = "" }
+                        }
+                        .disabled(keyField.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+                TextField("API address", text: $ai.settings.baseURL)
+                TextField("Model", text: $ai.settings.model)
+                HStack {
+                    Button(testing ? "Testing…" : "Test Connection") {
+                        testing = true
+                        Task {
+                            testResult = await ai.testConnection()
+                            testing = false
+                        }
+                    }
+                    .disabled(!ai.hasKey || testing)
+                    Button("Reset to Defaults") { ai.settings = .defaults }
+                        .disabled(ai.settings == .defaults)
+                }
+                if let testResult {
+                    Text(testResult)
+                        .font(.caption)
+                        .foregroundStyle(testResult.hasPrefix("✓") ? .green : .orange)
+                        .textSelection(.enabled)
+                }
+            }
+
+            Section("What gets sent") {
+                SentRow(feature: "Weekly focus review", detail: "Your completed sessions: start and end times, length, and whether a schedule started them.")
+                SentRow(feature: "Calendar planning", detail: "Coming later: event times and titles from the calendars you choose.")
+                SentRow(feature: "Blocklist suggestions", detail: "Coming later: names of apps you use and for how long.")
+                Text("Requests go to \(host). If that isn't Anthropic, that service also sees what's sent.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var host: String { URL(string: ai.settings.baseURL)?.host ?? ai.settings.baseURL }
+}
+
+private struct SentRow: View {
+    let feature: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(feature)
+            Text(detail).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}

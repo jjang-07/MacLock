@@ -265,6 +265,22 @@ Notes from M11:
 - Paid Apple Developer account → Developer ID signing → notarization (`notarytool`) → a DMG. Optionally Sparkle for updates.
 - Re-check the clock overlay and NC watchdog on each new macOS release, since they rely on undocumented behavior.
 
+### M15 — AI setup
+- Settings → AI: off by default; the API key lives only in the login Keychain (`APIKeyStore`); address and model are editable (default: the Hopscotch gateway, `anthropic/claude-sonnet-5`); Test Connection; a plain list of what each feature sends.
+- `Shared/ClaudeAPI.swift`: raw HTTP to the Messages API (no Swift SDK), with request building and error parsing unit-tested.
+- Rule for every AI feature: it can only suggest, and only stricter. It never ends a session, unblocks anything, or changes settings without the user clicking Approve.
+
+✅ Built. Live check: the request reaches the gateway and the key is accepted; the account has no credit yet (HTTP 402), so a real reply is still to be tested.
+
+### M16 — Weekly focus review
+- The AI reads the week's session log and writes a short review in the Stats tab: patterns, best times of day, one suggestion.
+
+### M17 — Calendar (EventKit)
+- Read the calendars the user picks (Google via Internet Accounts works). The review becomes a multi-step tool-use loop: read stats and calendar, then propose focus schedules the user can approve.
+
+### M18 — Blocklist suggestions
+- Record frontmost-app time locally; the AI suggests apps to block with a reason each. Websites (browser history, Full Disk Access) only later and only opt-in.
+
 ---
 
 ## Honest limitations

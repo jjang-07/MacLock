@@ -1,0 +1,103 @@
+import Foundation
+
+/// Raw HTTP shapes for Claude's Messages API (there's no official Swift SDK). Pure functions,
+/// so building requests and reading responses is unit-tested without the network.
+nonisolated enum ClaudeAPI {
+    static let version = "2026-10-21"
+
+    struct Settings: Equatable, Sendable {
+        /// Includes the `/v1` path, e.g. `https://api.anthropic.com/v1`.
+        var baseURL: String
+        var model: String
+
+        static let defaults = Settings(baseURL: "https://api.hopscotchlabs.ai/v1", model: "anthropic/claude-sonnet-5")
+    }
+
+    struct Message: Encodable, Equatable, Sendable {
+        let role: String
+        let content: String
+        static func user(_ text: String) -> Message { Message(role: "user", content: text) }
+    }
+
+    struct Reply: Equatable, Sendable {
+        let text: String
+        let stopReason: String?
+        let inputTokens: Int
+        let outputTokens: Int
+    }
+
+    enum Failure: Error, Equatable, LocalizedError {
+        case noKey
+        case badURL
+        case noCredit(String)
+        case unauthorized(String)
+        case http(Int, String)
+        case refused
+        case truncated
+        case unreadable
+
+        var errorDescription: String? {
+            switch self {
+            case .noKey: "Add an API key first."
+            case .badURL: "The API address isn't a valid URL."
+            case .noCredit(let m): "The account has no credit left. \(m)"
+            case .unauthorized(let m): "The API key was rejected. \(m)"
+            case .http(let code, let m): "The API returned an error (\(code)). \(m)"
+            case .refused: "The model declined this request."
+            case .truncated: "The reply was cut off before it finished."
+            case .unreadable: "The API's reply couldn't be read."
+            }
+        }
+    }
+
+    private struct Body: Encodable {
+        let model: String
+        let max_tokens: Int
+        let system: String?
+        let messages: [Message]
+    }
+
+    static func request(settings: Settings, key: String, system: String?, messages: [Message], maxTokens: Int = 4000) throws -> URLRequest {
+        let base = settings.baseURL.trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard let url = URL(string: base + "/messages"), let scheme = url.scheme, scheme == "https" || scheme == "http", url.host != nil else {
+            throw Failure.badURL
+        }
+        var request = URLRequest(url: url, timeoutInterval: 120)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        request.setValue(key, forHTTPHeaderField: "x-api-key")
+        request.setValue(version, forHTTPHeaderField: "anthropic-version")
+        request.httpBody = try JSONEncoder().encode(Body(model: settings.model, max_tokens: maxTokens, system: system, messages: messages))
+        return request
+    }
+
+    private struct ResponseBody: Decodable {
+        struct Block: Decodable { let type: String; let text: String? }
+        struct Usage: Decodable { let input_tokens: Int?; let output_tokens: Int? }
+        let content: [Block]
+        let stop_reason: String?
+        let usage: Usage?
+    }
+
+    private struct ErrorBody: Decodable {
+        struct Detail: Decodable { let message: String?; let type: String?; let code: String? }
+        let error: Detail
+    }
+
+    /// Turns an HTTP status and body into a reply, or the reason there isn't one.
+    static func parse(status: Int, data: Data) throws -> Reply {
+        guard (200..<300).contains(status) else {
+            let detail = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.error
+            let message = detail?.message ?? ""
+            if status == 402 || detail?.code == "insufficient_credit" { throw Failure.noCredit(message) }
+            if status == 401 || status == 403 { throw Failure.unauthorized(message) }
+            throw Failure.http(status, message)
+        }
+        guard let body = try? JSONDecoder().decode(ResponseBody.self, from: data) else { throw Failure.unreadable }
+        if body.stop_reason == "refusal" { throw Failure.refused }
+        if body.stop_reason == "max_tokens" { throw Failure.truncated }
+        let text = body.content.filter { $0.type == "text" }.compactMap(\.text).joined()
+        return Reply(text: text, stopReason: body.stop_reason,
+                     inputTokens: body.usage?.input_tokens ?? 0, outputTokens: body.usage?.output_tokens ?? 0)
+    }
+}
