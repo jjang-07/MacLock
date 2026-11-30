@@ -258,7 +258,7 @@ Notes from M11:
 - ✅ Fixed a crash: XPC error/invalidation handlers ran off the main thread inside main-actor closures, so Swift 6's isolation check trapped whenever the helper was unreachable.
 - ✅ App icon (`scripts/make_icon.swift` → `Resources/AppIcon.icns`) and a third menu bar state (lock with ⚠︎ while the helper isn't allowed).
 - ✅ Release build: compiles warning-free, signed with the team ID; none of the debug hooks or the debug end button are in either binary.
-- ⏳ Release build end-to-end: needs a real session started from the menu (release has no test hooks and no way out).
+- ✅ Release build end-to-end (2026-11-30): a 5-minute session started from the menu blocked all 9 sites, the app came back after being quit (relaunched by the helper), and the session ended on time, removed the website block, and was logged to stats.
 - ⏳ A full day of real use.
 
 ### M14 — (Later) Distribution
