@@ -38,6 +38,19 @@ nonisolated struct Session: Codable, Equatable, Sendable, Identifiable {
 
     var totalSeconds: TimeInterval { end.timeIntervalSince(start) }
 
+    /// How long after starting a session by hand it can still be undone, in case it was a misclick.
+    /// The one exception to "no early exit"; long enough to notice, too short to talk yourself out of it.
+    static let undoWindow: TimeInterval = 10
+
+    /// Sessions started by a schedule can't be undone: nobody clicked anything by mistake.
+    func canUndo(at now: Date) -> Bool {
+        source == .manual && now >= start && now.timeIntervalSince(start) < Self.undoWindow
+    }
+
+    func undoSecondsLeft(at now: Date) -> Int {
+        canUndo(at: now) ? Int((Self.undoWindow - now.timeIntervalSince(start)).rounded(.up)) : 0
+    }
+
     func remaining(at now: Date) -> TimeInterval { max(0, end.timeIntervalSince(now)) }
 
     func isActive(at now: Date) -> Bool { now >= start && now < end }

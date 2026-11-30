@@ -42,4 +42,18 @@ struct SessionTests {
     func countdownFormat(seconds: Double, expected: String) {
         #expect(Countdown.format(seconds) == expected)
     }
+
+    @Test func undoOnlyInTheFirstTenSecondsOfAManualSession() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        let manual = Session(start: start, duration: .seconds(3000))
+        #expect(manual.canUndo(at: start.addingTimeInterval(0)))
+        #expect(manual.canUndo(at: start.addingTimeInterval(9.9)))
+        #expect(manual.undoSecondsLeft(at: start.addingTimeInterval(2.5)) == 8)
+        #expect(!manual.canUndo(at: start.addingTimeInterval(10)))
+        #expect(!manual.canUndo(at: start.addingTimeInterval(-1)))
+        #expect(manual.undoSecondsLeft(at: start.addingTimeInterval(30)) == 0)
+
+        let scheduled = Session(start: start, duration: .seconds(3000), source: .schedule)
+        #expect(!scheduled.canUndo(at: start.addingTimeInterval(1)))
+    }
 }

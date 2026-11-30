@@ -75,6 +75,18 @@ final class SessionStore {
         }
     }
 
+    /// Seconds left to undo a session started by mistake (0 when it can't be undone).
+    var undoSecondsLeft: Int { session?.undoSecondsLeft(at: now) ?? 0 }
+
+    /// Ends a session started by mistake, within its first `Session.undoWindow` seconds.
+    /// The helper decides; it refuses once the window has passed.
+    func undo() {
+        guard undoSecondsLeft > 0 else { return }
+        Task {
+            if await daemon.undoSession() { apply(nil) }
+        }
+    }
+
     /// Adds time to the running session. Sessions can only get longer.
     func extend(by duration: Duration) {
         guard isActive else { return }
@@ -99,6 +111,13 @@ final class SessionStore {
     }
 
     #if DEBUG
+    /// Tests: asks the helper to undo without the app's own time check, to prove the helper refuses.
+    func debugRequestUndo() async -> Bool {
+        let undone = await daemon.undoSession()
+        if undone { apply(nil) }
+        return undone
+    }
+
     /// Development escape hatch. Not compiled into Release builds.
     func debugEnd() {
         Task {

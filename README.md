@@ -20,6 +20,7 @@ MacLock started with one habit: clicking the date and time in the menu bar to ch
 
 ### The hard lock
 - **No early exit.** Once a session starts, it runs until the timer ends. You can only make it **longer** (+15 min).
+- **One safety net for misclicks.** Starting asks for confirmation first, and a session you started by hand can be undone within its first 10 seconds. After that, it's locked.
 - **Survives quitting and crashes.** If MacLock is quit or killed, it relaunches in under a second.
 - **Survives restarts.** The session picks up again as soon as you log in.
 - **Clock-proof.** Changing the system date or time doesn't shorten a session.

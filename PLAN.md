@@ -277,11 +277,25 @@ Notes from M11:
 
 ✅ Built. `Shared/FocusReview.swift` turns the last 7 days of sessions (plus the week before's totals and streaks) into a prompt, sends only session times, and asks for structured JSON (headline, 2–3 observations, one suggestion). `ReviewStore` writes one automatically once a week when AI is on (failed attempts retry at most every 6 h), or on demand from the Stats tab; the latest review is kept in `~/Library/Application Support/MacLock/review.json`. Live check: request reaches the gateway; waiting on credit (the gateway holds $0.08 per request for 8,000 max tokens) to test a real reply.
 
-### M17 — Calendar (EventKit)
-- Read the calendars the user picks (Google via Internet Accounts works). The review becomes a multi-step tool-use loop: read stats and calendar, then propose focus schedules the user can approve.
+### M17 — Start confirmation and undo window
+- Picking a length shows a confirmation (what gets blocked, until when) before anything locks.
+- A session started by hand can be undone in its first 10 s (`Session.undoWindow`), enforced by the helper; undone sessions aren't counted. Schedule-started sessions can't be undone. The one deliberate exception to "no early exit".
 
-### M18 — Blocklist suggestions
-- Record frontmost-app time locally; the AI suggests apps to block with a reason each. Websites (browser history, Full Disk Access) only later and only opt-in.
+✅ Done. `Spikes/m17_undo_test.sh`: undo at 3 s ends the session and leaves stats unchanged; an undo request at 15 s (sent straight to the helper, skipping the app's own check) is refused.
+
+### M18 — Session intent (AI)
+- "What are you working on?" → the AI asks which apps the task needs, then proposes blocking everything else (plus the usual websites) for a suggested length. The user approves, then sees the M17 confirmation.
+- Never blockable: Finder, System Settings, Terminal, MacLock. The AI can only make the blocklist stricter.
+- Checker agent: a second, cheaper model checks each proposal against the rules before it's shown.
+
+### M19 — Deep work planner (AI agent)
+- Multi-step tool use: `get_focus_stats`, `get_calendar_events` (EventKit; Google calendars via Internet Accounts), `get_schedules`, `propose_schedule`. Proposes deep-work blocks around the week's events; each one needs the user's approval. Checked by the checker agent too.
+
+### M20 — Distraction patterns (AI)
+- Log blocked attempts (clock clicks, fn+N, blocked app launches, blocked site visits where detectable). The AI finds patterns, and they feed the weekly review.
+
+### M21 — AI evaluation and poster
+- A test set of made-up weeks and requests, scored automatically (no invented sessions, rules never weakened, suggestions MacLock can do); the checker's catch rate. Poster with the ethics reflection.
 
 ---
 

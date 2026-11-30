@@ -85,6 +85,18 @@ final class SessionAuthority: Sendable {
         }
     }
 
+    /// Ends a session started by hand within its undo window. Returns whether it was undone.
+    /// Undone sessions aren't counted in stats.
+    func undo(now: Date = Date()) -> Bool {
+        state.withLock { session in
+            guard let s = session, s.isActive(at: now), s.canUndo(at: now) else { return false }
+            session = nil
+            Self.save(nil)
+            log.notice("Session undone \(Int(now.timeIntervalSince(s.start)))s after it started")
+            return true
+        }
+    }
+
     func end(suppressingSchedulesUntil suppressUntil: Date? = nil) {
         state.withLock { session in
             session = nil

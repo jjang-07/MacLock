@@ -81,6 +81,10 @@ final class DaemonService: NSObject, NSXPCListenerDelegate, MacLockDaemonProtoco
         (try? JSONEncoder().encode(config)) ?? Data()
     }
 
+    func undoSession(reply: @escaping @Sendable (Bool) -> Void) {
+        reply(authority.undo())
+    }
+
     func debugEndSession(reply: @escaping @Sendable (Bool) -> Void) {
         #if DEBUG
         // Otherwise the supervisor would restart a running schedule's session a second later.

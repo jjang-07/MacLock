@@ -44,6 +44,8 @@ struct MenuContent: View {
 private struct StartSessionView: View {
     @Environment(SessionStore.self) private var store
     @AppStorage("customMinutes") private var customMinutes = 45
+    /// A length picked but not yet confirmed.
+    @State private var pendingMinutes: Int?
 
     private static var presets: [Int] {
         #if DEBUG
@@ -54,13 +56,26 @@ private struct StartSessionView: View {
     }
 
     var body: some View {
+        if let minutes = pendingMinutes {
+            ConfirmStartView(minutes: minutes) {
+                store.start(duration: .seconds(minutes * 60))
+                pendingMinutes = nil
+            } onCancel: {
+                pendingMinutes = nil
+            }
+        } else {
+            picker
+        }
+    }
+
+    private var picker: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Start a focus session")
                 .font(.headline)
 
             HStack {
                 ForEach(Self.presets, id: \.self) { minutes in
-                    Button("\(minutes)m") { store.start(duration: .seconds(minutes * 60)) }
+                    Button("\(minutes)m") { pendingMinutes = minutes }
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -72,7 +87,7 @@ private struct StartSessionView: View {
                         .monospacedDigit()
                 }
                 Spacer()
-                Button("Start") { store.start(duration: .seconds(customMinutes * 60)) }
+                Button("Start") { pendingMinutes = customMinutes }
                     .buttonStyle(.borderedProminent)
             }
 
@@ -82,8 +97,42 @@ private struct StartSessionView: View {
         }
     }
 
-    private static func label(minutes: Int) -> String {
+    static func label(minutes: Int) -> String {
         minutes < 60 ? "\(minutes) min" : "\(minutes / 60)h \(minutes % 60)m"
+    }
+}
+
+/// One last check before a session that can't be stopped.
+private struct ConfirmStartView: View {
+    @Environment(SessionStore.self) private var store
+    let minutes: Int
+    let onConfirm: () -> Void
+    let onCancel: () -> Void
+
+    var body: some View {
+        let config = store.config
+        let ends = Date().addingTimeInterval(TimeInterval(minutes * 60))
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Lock in for \(StartSessionView.label(minutes: minutes))?")
+                .font(.headline)
+            VStack(alignment: .leading, spacing: 4) {
+                Label("Notification Center", systemImage: "bell.slash")
+                Label("\(config.apps.count) apps, \(config.websites.count) websites", systemImage: "nosign")
+                Label("Until \(ends.formatted(date: .omitted, time: .shortened))", systemImage: "clock")
+            }
+            .font(.callout)
+            Text("You can't end it early. If this is a misclick, you'll have \(Int(Session.undoWindow)) seconds to undo it.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack {
+                Button("Cancel", role: .cancel, action: onCancel)
+                    .keyboardShortcut(.cancelAction)
+                Spacer()
+                Button("Lock In", action: onConfirm)
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
     }
 }
 
@@ -146,6 +195,13 @@ private struct ActiveSessionView: View {
                 // Sessions can only get longer.
                 Button("+15 min") { store.extend(by: .seconds(15 * 60)) }
                     .controlSize(.small)
+            }
+
+            if store.undoSecondsLeft > 0 {
+                Button("Started by mistake? Undo (\(store.undoSecondsLeft)s)") { store.undo() }
+                    .buttonStyle(.bordered)
+                    .frame(maxWidth: .infinity)
+                    .monospacedDigit()
             }
 
             #if DEBUG

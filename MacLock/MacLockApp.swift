@@ -44,6 +44,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // `open MacLock.app --args -start-seconds 60` starts a session at launch, for testing.
         let seconds = UserDefaults.standard.integer(forKey: "start-seconds")
         if seconds > 0 { store.start(duration: .seconds(seconds)) }
+        // `--args -start-seconds 120 -undo-after 3`: tries to undo the session N seconds after start.
+        let undoAfter = UserDefaults.standard.integer(forKey: "undo-after")
+        if undoAfter > 0 {
+            Task {
+                try? await Task.sleep(for: .seconds(undoAfter))
+                let before = store.undoSecondsLeft
+                let undone = await store.debugRequestUndo()
+                Logger(subsystem: MacLockID.app, category: "Debug").notice("Undo at \(undoAfter)s (app saw \(before)s left): \(undone ? "undone" : "refused", privacy: .public)")
+            }
+        }
         // `--args -extend-seconds 900`: extends the running session (the "+15 min" button).
         let extendBy = UserDefaults.standard.integer(forKey: "extend-seconds")
         if extendBy > 0 {

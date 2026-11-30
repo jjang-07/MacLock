@@ -19,6 +19,10 @@ import Foundation
     /// config now in effect, plus an error message if the change was refused.
     func setBlockConfig(_ data: Data, reply: @escaping @Sendable (Data, String?) -> Void)
 
+    /// Ends a session started by hand if it's still within its undo window (`Session.undoWindow`).
+    /// Replies whether it was undone.
+    func undoSession(reply: @escaping @Sendable (Bool) -> Void)
+
     /// Debug builds only: ends the active session. Release daemons reply false.
     func debugEndSession(reply: @escaping @Sendable (Bool) -> Void)
 }

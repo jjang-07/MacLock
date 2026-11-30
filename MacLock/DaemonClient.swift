@@ -89,6 +89,10 @@ final class DaemonClient {
         }
     }
 
+    func undoSession() async -> Bool {
+        await call { proxy, reply in proxy.undoSession { reply($0) } } ?? false
+    }
+
     func debugEndSession() async -> Bool {
         await call { proxy, reply in proxy.debugEndSession { reply($0) } } ?? false
     }
