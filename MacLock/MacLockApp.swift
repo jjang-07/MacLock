@@ -39,6 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         store.connect()
+        ReviewStore.shared.startScheduler()
         #if DEBUG
         // `open MacLock.app --args -start-seconds 60` starts a session at launch, for testing.
         let seconds = UserDefaults.standard.integer(forKey: "start-seconds")
@@ -56,6 +57,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task {
                 let result = await AIService.shared.testConnection()
                 Logger(subsystem: MacLockID.app, category: "Debug").notice("AI test: \(result, privacy: .public)")
+            }
+        }
+        // `--args -ai-review YES`: writes a weekly review now and logs the outcome.
+        if UserDefaults.standard.bool(forKey: "ai-review") {
+            Task {
+                await ReviewStore.shared.write()
+                let r = ReviewStore.shared
+                Logger(subsystem: MacLockID.app, category: "Debug")
+                    .notice("AI review: \(r.latest?.headline ?? "none", privacy: .public) / error: \(r.lastError ?? "none", privacy: .public)")
             }
         }
         // `--args -test-schedule-in 2 -test-schedule-length 3`: adds a schedule for today starting

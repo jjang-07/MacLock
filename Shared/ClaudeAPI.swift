@@ -51,13 +51,20 @@ nonisolated enum ClaudeAPI {
     }
 
     private struct Body: Encodable {
+        struct OutputConfig: Encodable {
+            struct Format: Encodable { let type = "json_schema"; let schema: JSONValue }
+            let format: Format
+        }
         let model: String
         let max_tokens: Int
         let system: String?
         let messages: [Message]
+        let output_config: OutputConfig?
     }
 
-    static func request(settings: Settings, key: String, system: String?, messages: [Message], maxTokens: Int = 4000) throws -> URLRequest {
+    /// `schema`: when set, the reply's text is JSON matching it (structured outputs).
+    static func request(settings: Settings, key: String, system: String?, messages: [Message], maxTokens: Int = 4000,
+                        schema: JSONValue? = nil) throws -> URLRequest {
         let base = settings.baseURL.trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         guard let url = URL(string: base + "/messages"), let scheme = url.scheme, scheme == "https" || scheme == "http", url.host != nil else {
             throw Failure.badURL
@@ -67,7 +74,8 @@ nonisolated enum ClaudeAPI {
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         request.setValue(key, forHTTPHeaderField: "x-api-key")
         request.setValue(version, forHTTPHeaderField: "anthropic-version")
-        request.httpBody = try JSONEncoder().encode(Body(model: settings.model, max_tokens: maxTokens, system: system, messages: messages))
+        request.httpBody = try JSONEncoder().encode(Body(model: settings.model, max_tokens: maxTokens, system: system, messages: messages,
+                                                         output_config: schema.map { .init(format: .init(schema: $0)) }))
         return request
     }
 

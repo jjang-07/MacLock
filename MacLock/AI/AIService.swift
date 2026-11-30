@@ -44,9 +44,10 @@ final class AIService {
     }
 
     /// One request, one reply. Throws `ClaudeAPI.Failure` with a message fit to show the user.
-    func send(system: String?, _ messages: [ClaudeAPI.Message], maxTokens: Int = 4000) async throws -> ClaudeAPI.Reply {
+    func send(system: String?, _ messages: [ClaudeAPI.Message], maxTokens: Int = 4000, schema: JSONValue? = nil) async throws -> ClaudeAPI.Reply {
         guard let key = APIKeyStore.read() else { throw ClaudeAPI.Failure.noKey }
-        let request = try ClaudeAPI.request(settings: settings, key: key, system: system, messages: messages, maxTokens: maxTokens)
+        let request = try ClaudeAPI.request(settings: settings, key: key, system: system, messages: messages,
+                                            maxTokens: maxTokens, schema: schema)
         let (data, response) = try await URLSession.shared.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         do {

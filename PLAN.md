@@ -275,6 +275,8 @@ Notes from M11:
 ### M16 — Weekly focus review
 - The AI reads the week's session log and writes a short review in the Stats tab: patterns, best times of day, one suggestion.
 
+✅ Built. `Shared/FocusReview.swift` turns the last 7 days of sessions (plus the week before's totals and streaks) into a prompt, sends only session times, and asks for structured JSON (headline, 2–3 observations, one suggestion). `ReviewStore` writes one automatically once a week when AI is on (failed attempts retry at most every 6 h), or on demand from the Stats tab; the latest review is kept in `~/Library/Application Support/MacLock/review.json`. Live check: request reaches the gateway; waiting on credit (the gateway holds $0.08 per request for 8,000 max tokens) to test a real reply.
+
 ### M17 — Calendar (EventKit)
 - Read the calendars the user picks (Google via Internet Accounts works). The review becomes a multi-step tool-use loop: read stats and calendar, then propose focus schedules the user can approve.
 
