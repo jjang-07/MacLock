@@ -94,6 +94,7 @@ final class ClockBlocker: Enforcer {
         panel.isReleasedWhenClosed = false
         panel.contentView = BlockerView { [weak self, weak panel] in
             guard let self, let panel, let session = self.session else { return }
+            AttemptLog.shared.record(.clockClick)
             self.toast.show(Countdown.focusMessage(remaining: session.remaining(at: Date())), below: panel.frame)
         }
         return panel

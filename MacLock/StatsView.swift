@@ -45,6 +45,8 @@ struct StatsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
+                DistractionCard()
+
                 ReviewCard()
             }
             .padding(20)
@@ -134,5 +136,44 @@ private struct BulletLabelStyle: LabelStyle {
             configuration.icon.font(.system(size: 5)).foregroundStyle(.secondary)
             configuration.title
         }
+    }
+}
+
+/// What the lock stopped in the last 7 days, and when in a session it happens.
+private struct DistractionCard: View {
+    @State private var attempts = AttemptLog.shared
+    @Environment(SessionStore.self) private var store
+
+    var body: some View {
+        let since = Date().addingTimeInterval(-7 * 86400)
+        let records = ((try? Data(contentsOf: DaemonPaths.statsFile)).map(FocusRecord.parseLog) ?? []).filter { $0.end > since }
+        let p = DistractionPatterns(attempts: AttemptLog.load(since: since), records: records)
+        let _ = attempts.changeCount   // refresh when something new is blocked
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Distractions blocked · last 7 days", systemImage: "hand.raised").font(.headline)
+            if p.total == 0 {
+                Text("Nothing yet. Each time the lock stops a clock click, fn + N or a blocked app, it shows up here.")
+                    .font(.callout).foregroundStyle(.secondary)
+            } else {
+                HStack(spacing: 12) {
+                    Tile(title: "Blocked", value: "\(p.total)")
+                    Tile(title: "Per focused hour", value: String(format: "%.1f", p.perHour))
+                    Tile(title: "Most tried", value: p.topApps.first?.label ?? (p.byKind.max { $0.count < $1.count }?.label ?? "—"))
+                }
+                Text("When in a session").font(.subheadline.weight(.medium))
+                Chart(p.byMinute) { bucket in
+                    BarMark(x: .value("Count", bucket.count), y: .value("When", bucket.label))
+                        .foregroundStyle(Color.orange.gradient)
+                        .annotation(position: .trailing) { Text("\(bucket.count)").font(.caption).foregroundStyle(.secondary) }
+                }
+                .chartXAxis(.hidden)
+                .frame(height: 110)
+                Text(p.byKind.filter { $0.count > 0 }.map { "\($0.label): \($0.count)" }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
     }
 }

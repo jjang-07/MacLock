@@ -62,6 +62,7 @@ final class AppBlocker: Enforcer {
         } else {
             app.forceTerminate()
             showToast(for: name)
+            AttemptLog.shared.record(.app, detail: name)
         }
     }
 

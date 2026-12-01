@@ -58,7 +58,8 @@ final class ReviewStore {
 
         let records = (try? Data(contentsOf: DaemonPaths.statsFile)).map(FocusRecord.parseLog) ?? []
         let now = Date()
-        let (prompt, start, end) = FocusReview.prompt(records: records, now: now)
+        let attempts = AttemptLog.load(since: now.addingTimeInterval(-8 * 86400))
+        let (prompt, start, end) = FocusReview.prompt(records: records, attempts: attempts, now: now)
         do {
             let reply = try await ai.send(system: FocusReview.systemPrompt, [.user(prompt)], maxTokens: 8000, schema: FocusReview.schema)
             guard let review = FocusReview.parse(reply.text, periodStart: start, periodEnd: end, createdAt: now) else {

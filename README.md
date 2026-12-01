@@ -36,7 +36,7 @@ Recurring lock windows, such as *weekdays 9:00–12:00*. They can run overnight,
 - **Your data:** Settings → AI lists exactly what each feature sends. Your API key stays in your Keychain.
 
 ### Stats
-Today's, this week's and all-time focus time, your current and longest streaks, and a 14-day chart. The menu bar popover shows a quick summary, such as *Today: 2h 15m · 🔥 4-day streak*.
+Today's, this week's and all-time focus time, your current and longest streaks, and a 14-day chart. MacLock also counts what it blocked (clock clicks, fn + N, blocked apps you tried to open) and shows when in a session you reach for distractions most. The menu bar popover shows a quick summary, such as *Today: 2h 15m · 🔥 4-day streak*.
 
 ### Lightweight
 MacLock reacts to system events instead of constantly checking, so it uses about **0% CPU**, even during a session.

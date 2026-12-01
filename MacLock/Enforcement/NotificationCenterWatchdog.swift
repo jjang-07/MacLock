@@ -128,6 +128,7 @@ final class NotificationCenterWatchdog: Enforcer {
         guard Date().timeIntervalSince(lastKill) > 0.3 else { return }
         lastKill = Date()
         Self.log.info("Notification Center opened during a session; closing it")
+        AttemptLog.shared.record(.notificationCenter)
 
         // Quitting the process closes the panel; launchd restarts it right away and nothing is lost.
         if let pid = Self.notificationCenterPID() { kill(pid, SIGKILL) }

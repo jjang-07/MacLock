@@ -312,6 +312,13 @@ Notes from M11:
 ### M20 — Distraction patterns (AI)
 - Log blocked attempts (clock clicks, fn+N, blocked app launches, blocked site visits where detectable). The AI finds patterns, and they feed the weekly review.
 
+✅ Done.
+- `Shared/BlockedAttempt.swift`: attempt records (clock click, fn+N, Notification Center closed, blocked app launch) and `DistractionPatterns` (counts by type, by minutes into the session, top apps, attempts per focused hour; counts only). Websites can't be counted: the hosts block stops them before MacLock could see.
+- `AttemptLog` (app, per user: `~/Library/Application Support/MacLock/attempts.jsonl`), hooked into all four enforcers; a double click or key repeat within 1.5 s counts once.
+- Stats tab: "Distractions blocked · last 7 days" (totals, per focused hour, most tried, a chart of when in a session).
+- The weekly review prompt now includes the pattern summary; the AI is asked to make one observation about it.
+- Live (`Spikes/m20_attempts_test.sh`): Chess ×2, Calculator and clock clicks during a 60 s session were all logged, the double click once. A real Haiku review then said "6 blocked attempts, all within the first 10 minutes … Chess was the app you reached for most", which matched the log exactly.
+
 ### M21 — AI evaluation and poster
 - A test set of made-up weeks and requests, scored automatically (no invented sessions, rules never weakened, suggestions MacLock can do); the checker's catch rate. Poster with the ethics reflection.
 

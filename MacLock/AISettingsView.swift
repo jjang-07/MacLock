@@ -58,7 +58,7 @@ struct AISettingsView: View {
             }
 
             Section("What gets sent") {
-                SentRow(feature: "Weekly focus review", detail: "Your completed sessions: start and end times, length, and whether a schedule started them.")
+                SentRow(feature: "Weekly focus review", detail: "Your completed sessions (start and end times, length, whether a schedule started them) and counts of what the lock blocked: clock clicks, fn + N, and which blocked apps you tried to open.")
                 SentRow(feature: "Plan a session", detail: "What you say you're working on, the names of your installed apps, your blocklist, a summary of recent session lengths, and your answers to its questions.")
                 SentRow(feature: "Plan my week", detail: "Your calendar events for the next one to two weeks (times only, unless you allow titles below), a summary of when and how long you usually focus, and your schedules.")
                 Toggle("Share calendar event titles with the planner", isOn: $ai.shareEventTitles)

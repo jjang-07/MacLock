@@ -25,7 +25,10 @@ nonisolated struct FocusReview: Codable, Equatable, Sendable {
     static let systemPrompt = """
     You write a short weekly review for someone using MacLock, a macOS app that hard-locks distractions \
     (Notification Center, chosen apps and websites) for focus sessions that can't be ended early. \
-    You get a log of the sessions they completed in the last 7 days and the 7 days before.
+    You get a log of the sessions they completed in the last 7 days and the 7 days before, and counts of what \
+    the lock blocked (clicks on the blocked clock, the fn+N shortcut, blocked apps they tried to open). Use those \
+    to spot distraction patterns, such as most attempts in the first minutes of a session, or one app they keep \
+    reaching for, and make one observation about them when there are any.
 
     Be specific and grounded: mention days, times and numbers from the log, never invent sessions. \
     Be encouraging but honest, and never preachy, guilt-tripping or medical. If there were no sessions, \
@@ -51,7 +54,7 @@ nonisolated struct FocusReview: Codable, Equatable, Sendable {
 
     /// The user message: the last 7 days of sessions in detail, plus totals for the week before.
     /// Only session times are included: no app names, websites or anything else.
-    static func prompt(records: [FocusRecord], now: Date, calendar: Calendar = .current) -> (text: String, start: Date, end: Date) {
+    static func prompt(records: [FocusRecord], attempts: [BlockedAttempt] = [], now: Date, calendar: Calendar = .current) -> (text: String, start: Date, end: Date) {
         let todayStart = calendar.startOfDay(for: now)
         let start = calendar.date(byAdding: .day, value: -6, to: todayStart)!
         let previousStart = calendar.date(byAdding: .day, value: -7, to: start)!
@@ -78,6 +81,10 @@ nonisolated struct FocusReview: Codable, Equatable, Sendable {
         lines.append("The 7 days before: \(lastWeek.count) sessions, \(FocusStats.format(total(lastWeek))) total.")
         let stats = FocusStats(records: records, now: now, calendar: calendar)
         lines.append("Current streak: \(stats.currentStreak) days. Longest streak: \(stats.longestStreak) days.")
+        let weekAttempts = attempts.filter { $0.time > start && $0.time <= now }
+        lines.append("")
+        lines.append("What the lock blocked in the last 7 days:")
+        lines.append(DistractionPatterns(attempts: weekAttempts, records: thisWeek).summary)
         return (lines.joined(separator: "\n"), start, now)
     }
 }

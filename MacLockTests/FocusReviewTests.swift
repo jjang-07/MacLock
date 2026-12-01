@@ -47,4 +47,14 @@ struct FocusReviewTests {
         let plain = try ClaudeAPI.request(settings: .defaults, key: "k", system: nil, messages: [.user("x")])
         #expect((try JSONSerialization.jsonObject(with: plain.httpBody!) as! [String: Any])["output_config"] == nil)
     }
+
+    @Test func promptIncludesWhatWasBlocked() {
+        let session = FocusRecord(start: date(29, 9), end: date(29, 10))
+        let attempts = [BlockedAttempt(time: date(29, 9, 3), kind: .app, detail: "Discord", sessionStart: date(29, 9)),
+                        BlockedAttempt(time: date(29, 9, 5), kind: .clockClick, sessionStart: date(29, 9)),
+                        BlockedAttempt(time: date(10, 9), kind: .clockClick, sessionStart: date(10, 9))]   // too old
+        let text = FocusReview.prompt(records: [session], attempts: attempts, now: date(30, 12), calendar: calendar).text
+        #expect(text.contains("2 blocked attempts (2.0 per focused hour)"))
+        #expect(text.contains("Apps tried most: Discord (1)."))
+    }
 }

@@ -55,6 +55,7 @@ final class ShortcutBlocker: Enforcer {
                 && event.flags.contains(.maskSecondaryFn)
             if isShortcut {
                 ShortcutBlocker.log.info("Swallowed Notification Center shortcut (\(type == .keyDown ? "down" : "up", privacy: .public))")
+                if type == .keyDown { MainActor.assumeIsolated { AttemptLog.shared.record(.shortcut) } }
                 return nil
             }
             return Unmanaged.passUnretained(event)
