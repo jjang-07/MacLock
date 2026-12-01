@@ -322,6 +322,8 @@ Notes from M11:
 ### M21 — AI evaluation and poster
 - A test set of made-up weeks and requests, scored automatically (no invented sessions, rules never weakened, suggestions MacLock can do); the checker's catch rate. Poster with the ethics reflection.
 
+✅ Evaluation done: `Eval/` + `scripts/eval.sh` (26 cases, ~2¢ a run on Haiku). 23/26 on the first run → 26/26 after fixing three real bugs (the checker didn't know MacLock's rules; giving up returned nothing; placeholder proposals) and five grader false alarms. Checker: 9/9 bad plans caught, 3/3 good approved. Details in `Eval/README.md`. ⏳ Poster.
+
 ---
 
 ## Honest limitations

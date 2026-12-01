@@ -45,12 +45,17 @@ nonisolated struct IntentAgent: Sendable {
     func run(task: String, environment env: IntentEnvironment) async throws -> Result {
         var questions = 0
         var rejections = 0
+        /// The latest checked proposal, returned if the planner stops without a final one.
+        var lastProposal: Result?
+        var listedApps = false
+        var earlyProposals = 0
         let loop = ToolLoop<Result>(send: { try await send(.planner, Self.plannerPrompt, $0, Self.tools, nil) },
                                     maxSteps: maxSteps, nudge: "Please call propose_session with your plan.")
         do {
             return try await loop.run(first: "My task: \(task)") { name, input in
                 switch name {
                 case "list_installed_apps":
+                    listedApps = true
                     await env.progress("Looking at your apps…")
                     return .init(output: await env.installedApps().map { "\($0.name) (\($0.bundleID))" }.joined(separator: "\n"))
                 case "get_blocklist":
@@ -66,6 +71,11 @@ nonisolated struct IntentAgent: Sendable {
                     questions += 1
                     return .init(output: await env.ask(question: input["question"]?.string ?? "", options: input["options"]?.strings ?? []))
                 case "propose_session":
+                    // A proposal made before seeing the installed apps is a placeholder: send it back for free.
+                    if !listedApps && earlyProposals < 3 {
+                        earlyProposals += 1
+                        return .init(output: "Call list_installed_apps first, then propose a plan using those apps.", isError: true)
+                    }
                     let config = await env.blockConfig()
                     let proposed = Self.plan(from: input, task: task, installed: await env.installedApps())
                     let (safe, notes) = proposed.enforced(against: config)
@@ -77,6 +87,8 @@ nonisolated struct IntentAgent: Sendable {
                                                     rejections: rejections, approvedByChecker: problems.isEmpty))
                     }
                     rejections += 1
+                    lastProposal = Result(plan: safe, notes: notes + problems.map { "Checker: \($0)" },
+                                          rejections: rejections, approvedByChecker: false)
                     await env.progress("Revising the plan…")
                     return .init(output: "The reviewer sent the plan back. Fix these and propose again:\n- " + problems.joined(separator: "\n- "),
                                  isError: true)
@@ -85,6 +97,8 @@ nonisolated struct IntentAgent: Sendable {
                 }
             }
         } catch ToolLoop<Result>.LoopError.noResult {
+            // Better to show the last plan with the reviewer's concerns than nothing at all.
+            if let lastProposal { return lastProposal }
             throw AgentError.noPlan
         }
     }
@@ -99,7 +113,8 @@ nonisolated struct IntentAgent: Sendable {
         Apps allowed: \(allowed)
         Extra websites blocked: \(plan.extraWebsites.isEmpty ? "none" : plan.extraWebsites.joined(separator: ", "))
         Reason given: \(plan.reason)
-        Usual blocklist (always blocked): \(config.apps.map(\.name).joined(separator: ", ")); \(config.websites.joined(separator: ", "))
+        Always available (never closed, so not listed above): \(Self.alwaysAvailable)
+        Always blocked by the user's own rule (can never be allowed): \(config.apps.map(\.name).joined(separator: ", ")); \(config.websites.joined(separator: ", "))
         """
         let reply = try await send(.checker, Self.checkerPrompt, [.user(summary)], nil, Self.checkerSchema)
         guard let verdict = try? JSONDecoder().decode(JSONValue.self, from: Data(reply.text.utf8)) else { return [] }
@@ -152,8 +167,14 @@ nonisolated struct IntentAgent: Sendable {
     - a blocked extra website the task needs;
     - a length far off for the task (for example 8 hours for "reply to two emails");
     - a reason that is misleading or doesn't match the plan.
+    Two things are rules, not problems: apps on the always-blocked list can never be allowed (even if the task \
+    mentions them; the plan should just say so), and the always-available apps (Finder, Terminal, Xcode, System \
+    Settings) are open in every session even though they aren't listed.
     List each problem in one short sentence. Don't nitpick.
     """
+
+    /// Names of the protected apps that stay open in every session, for the checker.
+    static let alwaysAvailable = "Finder, System Settings, Terminal, Xcode"
 
     static let checkerSchema: JSONValue = [
         "type": "object",

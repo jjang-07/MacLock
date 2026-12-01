@@ -100,20 +100,21 @@ struct IntentAgentTests {
     @Test func questionsAreCappedAtFour() async throws {
         let ask = Self.toolUse("q", "ask_user", ["question": "More?", "options": ["Yes", "No"]])
         let script = Script(
-            planner: Array(repeating: Self.reply(ask), count: 5) + [Self.reply(Self.toolUse("p", "propose_session", Self.secondPlan))],
+            planner: [Self.reply(Self.toolUse("l0", "list_installed_apps"))] + Array(repeating: Self.reply(ask), count: 5)
+                + [Self.reply(Self.toolUse("p", "propose_session", Self.secondPlan))],
             checker: [#"{"approved":true,"problems":[]}"#])
         let env = FakeEnvironment()
         let agent = IntentAgent { role, _, messages, _, _ in await script.next(role, messages) }
         _ = try await agent.run(task: "Essay", environment: env)
         #expect(await env.asked.count == 4)
-        let fifth = await script.sentToPlanner[5].last!.content.array!.first!
+        let fifth = await script.sentToPlanner[6].last!.content.array!.first!
         #expect(fifth["is_error"]?.bool == true)
     }
 
     @Test func givesUpAfterTwoRejectionsButShowsTheConcerns() async throws {
         let propose = Self.reply(Self.toolUse("p", "propose_session", Self.secondPlan))
         let no = #"{"approved":false,"problems":["Too long."]}"#
-        let script = Script(planner: [propose, propose, propose], checker: [no, no, no])
+        let script = Script(planner: [Self.reply(Self.toolUse("l0", "list_installed_apps")), propose, propose, propose], checker: [no, no, no])
         let agent = IntentAgent { role, _, messages, _, _ in await script.next(role, messages) }
         let result = try await agent.run(task: "Reply to two emails", environment: FakeEnvironment())
         #expect(result.rejections == 2 && !result.approvedByChecker)
@@ -136,5 +137,33 @@ struct IntentAgentTests {
         }
         let propose = IntentAgent.tools.first { $0["name"]?.string == "propose_session" }!
         #expect(propose["input_schema"]?["required"]?.strings.count == 5)
+    }
+
+    @Test func plannerGivingUpReturnsTheLastProposalWithConcerns() async throws {
+        let text = ClaudeAPI.Reply(content: [["type": "text", "text": "I can't make this work."]], text: "I can't make this work.",
+                                   stopReason: "end_turn", inputTokens: 0, outputTokens: 0)
+        let script = Script(planner: [Self.reply(Self.toolUse("l0", "list_installed_apps")), Self.reply(Self.toolUse("p", "propose_session", Self.secondPlan)), text, text],
+                            checker: [#"{"approved":false,"problems":["Needs Discord."]}"#])
+        let agent = IntentAgent { role, _, messages, _, _ in await script.next(role, messages) }
+        let result = try await agent.run(task: "Study with my group on Discord", environment: FakeEnvironment())
+        #expect(!result.approvedByChecker && result.rejections == 1)
+        #expect(result.notes.contains("Checker: Needs Discord."))
+        #expect(result.plan.allowedApps?.map(\.bundleID) == ["com.google.Chrome", "com.spotify.client"])
+    }
+
+    @Test func checkerIsToldTheRules() {
+        #expect(IntentAgent.checkerPrompt.contains("always-blocked list can never be allowed"))
+    }
+
+    @Test func proposingBeforeListingAppsIsSentBack() async throws {
+        let script = Script(
+            planner: [Self.reply(Self.toolUse("p", "propose_session", Self.secondPlan)),
+                      Self.reply(Self.toolUse("l", "list_installed_apps")),
+                      Self.reply(Self.toolUse("p2", "propose_session", Self.secondPlan))],
+            checker: [#"{"approved":true,"problems":[]}"#])
+        let agent = IntentAgent { role, _, messages, _, _ in await script.next(role, messages) }
+        let result = try await agent.run(task: "Essay", environment: FakeEnvironment())
+        #expect(result.rejections == 0 && result.approvedByChecker)
+        #expect(await script.checkerInputs.count == 1)
     }
 }

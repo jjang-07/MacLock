@@ -73,7 +73,8 @@ struct PlannerAgentTests {
 
     @Test func outOfRetriesKeepsOnlyValidBlocks() async throws {
         let bad = Self.propose([("2026-12-01", "10:00", "11:00"), ("2026-12-02", "09:00", "10:00")])
-        let script = Script(planner: [bad, bad, bad], checker: [])
+        let read = IntentAgentTests.reply(IntentAgentTests.toolUse("a", "get_calendar_events", ["start_date": "2026-12-01", "end_date": "2026-12-07"]))
+        let script = Script(planner: [read, bad, bad, bad], checker: [])
         var agent = PlannerAgent { role, _, messages, _, _ in await script.next(role, messages) }
         agent.calendar = Self.calendar
         let result = try await agent.run(goal: "", now: now, environment: FakeCalendar())
@@ -105,5 +106,19 @@ struct PlannerAgentTests {
         let weekly = FocusBlock(title: "Review", start: Self.date(2, 9), end: Self.date(2, 10), repeatWeekly: true)
         let w = weekly.schedule(calendar: Self.calendar)
         #expect(w.date == nil && w.weekdays == [4])   // Wednesday
+    }
+
+    @Test func placeholderBeforeReadingTheCalendarDoesntCountAsARejection() async throws {
+        let placeholder = IntentAgentTests.reply(
+            IntentAgentTests.toolUse("a", "get_calendar_events", ["start_date": "2026-12-01", "end_date": "2026-12-07"]),
+            IntentAgentTests.toolUse("p", "propose_focus_blocks", ["blocks": [], "summary": "placeholder"]))
+        let script = Script(planner: [placeholder, Self.propose([("2026-12-02", "09:00", "10:00")])],
+                            checker: [#"{"approved":true,"problems":[]}"#])
+        var agent = PlannerAgent { role, _, messages, _, _ in await script.next(role, messages) }
+        agent.calendar = Self.calendar
+        let result = try await agent.run(goal: "", now: now, environment: FakeCalendar())
+        #expect(result.rejections == 0 && result.approvedByChecker)
+        #expect(result.blocks.count == 1)
+        #expect(await script.checkerCalls == 1)
     }
 }

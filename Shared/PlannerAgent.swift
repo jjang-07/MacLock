@@ -86,6 +86,9 @@ nonisolated struct PlannerAgent: Sendable {
     func run(goal: String, now: Date, environment env: PlannerEnvironment) async throws -> Result {
         var rejections = 0
         var lastEvents: [CalendarEvent] = []
+        var lastProposal: Result?
+        var readCalendar = false
+        var earlyProposals = 0
         let loop = ToolLoop<Result>(send: { try await send(.planner, Self.plannerPrompt, $0, Self.tools, nil) },
                                     nudge: "Please call propose_focus_blocks with your plan.")
         let first = """
@@ -103,6 +106,7 @@ nonisolated struct PlannerAgent: Sendable {
                     to = min(calendar.date(byAdding: .day, value: 1, to: to)!, calendar.date(byAdding: .day, value: 15, to: from)!)
                     let events = await env.events(from: from, to: to)
                     lastEvents = events
+                    readCalendar = true
                     return .init(output: events.isEmpty ? "No events." : events.map { Self.describe($0, calendar) }.joined(separator: "\n"))
                 case "get_focus_stats":
                     await env.progress("Checking when you focus best…")
@@ -113,6 +117,14 @@ nonisolated struct PlannerAgent: Sendable {
                 case "propose_focus_blocks":
                     let blocks = Self.blocks(from: input, calendar: calendar)
                     let summary = input["summary"]?.string ?? ""
+                    // A placeholder sent before reading the calendar (often in the same turn) isn't a real
+                    // proposal: send it back without using up one of the reviewer's rejections.
+                    if (!readCalendar || blocks.isEmpty) && earlyProposals < 3 {
+                        earlyProposals += 1
+                        return .init(output: readCalendar ? "Propose at least one block, based on the calendar you read."
+                                                          : "Read the calendar with get_calendar_events first, then propose blocks that fit around it.",
+                                     isError: true)
+                    }
                     // Code checks first: always against the real calendar, not just what the model read.
                     let horizonEnd = (blocks.map(\.end).max() ?? now).addingTimeInterval(3600)
                     let events = await env.events(from: calendar.startOfDay(for: now), to: horizonEnd)
@@ -133,6 +145,11 @@ nonisolated struct PlannerAgent: Sendable {
                                                     approvedByChecker: problems.isEmpty))
                     }
                     rejections += 1
+                    let valid = blocks.filter { FocusBlock.problems([$0], events: events, now: now).isEmpty }
+                    if !valid.isEmpty {
+                        lastProposal = Result(blocks: valid, summary: summary, notes: problems.map { "Checker: \($0)" },
+                                              rejections: rejections, approvedByChecker: false)
+                    }
                     await env.progress("Revising the plan…")
                     return .init(output: "The plan was sent back. Fix these and propose again:\n- " + problems.joined(separator: "\n- "),
                                  isError: true)
@@ -141,6 +158,7 @@ nonisolated struct PlannerAgent: Sendable {
                 }
             }
         } catch ToolLoop<Result>.LoopError.noResult {
+            if let lastProposal { return lastProposal }
             throw AgentError.noPlan
         }
     }

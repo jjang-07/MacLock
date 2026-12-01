@@ -152,7 +152,7 @@ struct PlanSessionView: View {
                 }
             }
             .fixedSize()
-            Text("Finder, System Settings and Terminal always stay available.")
+            Text("\(IntentAgent.alwaysAvailable) always stay available.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
