@@ -10,7 +10,8 @@ nonisolated enum ClaudeAPI {
         var baseURL: String
         var model: String
 
-        static let defaults = Settings(baseURL: "https://api.hopscotchlabs.ai/v1", model: "anthropic/claude-sonnet-5")
+        /// The cheapest current model by default; the address and model can be changed in Settings → AI.
+        static let defaults = Settings(baseURL: "https://api.anthropic.com/v1", model: "claude-haiku-5-5")
     }
 
     struct Message: Encodable, Equatable, Sendable {

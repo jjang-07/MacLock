@@ -97,18 +97,17 @@ struct IntentAgentTests {
         #expect(await script.checkerInputs.first?.contains("com.made.up") == false)
     }
 
-    @Test func questionsAreCapped() async throws {
+    @Test func questionsAreCappedAtFour() async throws {
         let ask = Self.toolUse("q", "ask_user", ["question": "More?", "options": ["Yes", "No"]])
         let script = Script(
-            planner: [Self.reply(ask), Self.reply(ask), Self.reply(ask),
-                      Self.reply(Self.toolUse("p", "propose_session", Self.secondPlan))],
+            planner: Array(repeating: Self.reply(ask), count: 5) + [Self.reply(Self.toolUse("p", "propose_session", Self.secondPlan))],
             checker: [#"{"approved":true,"problems":[]}"#])
         let env = FakeEnvironment()
         let agent = IntentAgent { role, _, messages, _, _ in await script.next(role, messages) }
         _ = try await agent.run(task: "Essay", environment: env)
-        #expect(await env.asked.count == 2)
-        let third = await script.sentToPlanner[3].last!.content.array!.first!
-        #expect(third["is_error"]?.bool == true)
+        #expect(await env.asked.count == 4)
+        let fifth = await script.sentToPlanner[5].last!.content.array!.first!
+        #expect(fifth["is_error"]?.bool == true)
     }
 
     @Test func givesUpAfterTwoRejectionsButShowsTheConcerns() async throws {

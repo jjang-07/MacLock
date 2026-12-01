@@ -307,6 +307,8 @@ Notes from M11:
 
 **Save before closing (added with M19):** the confirmation step lists the open apps a session would close. "Close Apps & Lock In" asks them to quit normally (so they can ask to save) and starts the session once they've all closed; the waiting state lives in `SessionStore`, so it survives the popover closing when a save dialog takes focus. The popover offers Cancel or Lock In Anyway; waiting gives up after 3 minutes. At session start, the force-quit fallback is now 15 s (was 2 s). Live test (`Spikes/m19_save_test.sh` with a stand-in app that takes 8 s to quit): the session waited, then started once the app closed normally.
 
+**Cheapest model (2026-11-30):** both the planner and the checker default to Claude Haiku 5.5 on the Anthropic API (changeable in Settings → AI). Session intent now asks 2–4 questions (work app, browser, music, who they need to reach, length). Live with Haiku: 4 sensible questions → Word + Chrome + Music for 25 min; the week planner proposed 6 blocks around the calendar. Both checker-approved. One miss worth evaluating in M21: the planner's summary said "five blocks" for six, and the checker didn't flag it.
+
 ### M20 — Distraction patterns (AI)
 - Log blocked attempts (clock clicks, fn+N, blocked app launches, blocked site visits where detectable). The AI finds patterns, and they feed the weekly review.
 

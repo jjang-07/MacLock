@@ -39,7 +39,7 @@ nonisolated struct IntentAgent: Sendable {
 
     let send: Send
     var maxSteps = 12
-    var maxQuestions = 2
+    var maxQuestions = 4
     var maxRejections = 2
 
     func run(task: String, environment env: IntentEnvironment) async throws -> Result {
@@ -126,14 +126,20 @@ nonisolated struct IntentAgent: Sendable {
     Sessions can't be ended early, so the plan must let the user do their task and nothing else.
 
     Steps: call get_blocklist and list_installed_apps, and get_focus_history to see what lengths suit them. \
-    If it's genuinely unclear which apps the task needs (for example whether they need music, a reference \
-    manager or a chat app for a group project), call ask_user, at most twice, with 2-4 short options. \
-    Then call propose_session.
+    Then ask the user 2 to 4 short questions with ask_user, one at a time, each with 2-4 short options, \
+    about what you can't tell from the task. Good topics:
+    - which app they'll do the work in (offer the likely installed ones);
+    - whether they need a browser for research or references, and which one;
+    - whether they want music (offer the music apps they have, and "No music");
+    - whether they need to reach anyone (for example Slack or Messages for a group project), if the task suggests it;
+    - how long they want to focus, if their history doesn't make it clear.
+    Skip questions the task already answers. Then call propose_session.
 
-    In the plan: allow only installed apps the task really needs, using their exact bundle IDs; with \
-    block_all_other_apps true, everything else is closed. Never allow apps on the always-blocked list. \
-    Pick a length from the task and their history (5-480 minutes). Add extra websites only if they're \
-    distractions likely for this task (for example a streaming site during an essay), never sites the task needs. \
+    In the plan: allow only installed apps the task really needs, plus anything they said yes to, using \
+    exact bundle IDs; with block_all_other_apps true, everything else is closed. Never allow apps on the \
+    always-blocked list (if they asked for one, say in the reason that it stays blocked). Pick a length from \
+    their answer, the task and their history (5-480 minutes). Add extra websites only if they're distractions \
+    likely for this task (for example a streaming site during an essay), never sites the task needs. \
     Give a one or two sentence reason in plain language.
     """
 
@@ -163,7 +169,7 @@ nonisolated struct IntentAgent: Sendable {
         tool("list_installed_apps", "Lists the apps installed on this Mac, as 'Name (bundle ID)' lines.", [:]),
         tool("get_blocklist", "The apps and websites the user always blocks during sessions.", [:]),
         tool("get_focus_history", "A summary of the user's recent sessions: how long and when.", [:]),
-        tool("ask_user", "Asks the user one short question and returns their answer. Use at most twice.", [
+        tool("ask_user", "Asks the user one short question and returns their answer. Use 2-4 times.", [
             "question": ["type": "string"],
             "options": ["type": "array", "items": ["type": "string"], "description": "2-4 short answers to pick from."],
         ]),

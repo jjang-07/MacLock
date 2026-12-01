@@ -24,7 +24,7 @@ final class AIService {
     var checkerModel: String {
         didSet { defaults.set(checkerModel, forKey: "ai.checkerModel") }
     }
-    static let defaultCheckerModel = "anthropic/claude-haiku-5-5"
+    static let defaultCheckerModel = "claude-haiku-5-5"
     /// Off by default: the planner sees events only as "busy".
     var shareEventTitles: Bool {
         didSet { defaults.set(shareEventTitles, forKey: "ai.shareEventTitles") }
