@@ -30,6 +30,12 @@ struct MacLockApp: App {
         .windowResizability(.contentSize)
         .defaultLaunchBehavior(.suppressed)
 
+        Window("Plan My Week", id: WindowID.weekPlan) {
+            WeekPlanView()
+        }
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
+
         Window("Set Up MacLock", id: WindowID.setup) {
             SetupView()
         }
@@ -73,6 +79,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 try? await Task.sleep(for: .seconds(endAfter))
                 store.debugEnd()
             }
+        }
+        // `--args -calendar-test YES`: asks for calendar access and logs how many events are in the next week.
+        if UserDefaults.standard.bool(forKey: "calendar-test") {
+            Task {
+                let ok = await CalendarAccess.shared.requestAccess()
+                let events = CalendarAccess.shared.events(from: .now, to: .now.addingTimeInterval(7 * 86400), includeTitles: false)
+                Logger(subsystem: MacLockID.app, category: "Debug").notice("Calendar access: \(ok), events next 7 days: \(events.count), all-day: \(events.filter(\.isAllDay).count)")
+            }
+        }
+        // `--args -ai-intent "write my essay"` / `-ai-weekplan "exam Thursday"`: run an agent and log its proposal.
+        if let task = UserDefaults.standard.string(forKey: "ai-intent") {
+            Task { await DebugAgentRuns.intent(task: task) }
+        }
+        if let goal = UserDefaults.standard.string(forKey: "ai-weekplan") {
+            Task { await DebugAgentRuns.weekPlan(goal: goal) }
         }
         // `--args -extend-seconds 900`: extends the running session (the "+15 min" button).
         let extendBy = UserDefaults.standard.integer(forKey: "extend-seconds")
@@ -130,6 +151,7 @@ enum WindowID {
     static let settings = "settings"
     static let setup = "setup"
     static let plan = "plan"
+    static let weekPlan = "weekPlan"
 }
 
 /// Lock icon when idle; filled lock plus countdown during a session.

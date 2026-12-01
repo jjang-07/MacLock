@@ -43,79 +43,50 @@ nonisolated struct IntentAgent: Sendable {
     var maxRejections = 2
 
     func run(task: String, environment env: IntentEnvironment) async throws -> Result {
-        var messages: [ClaudeAPI.Message] = [.user("My task: \(task)")]
         var questions = 0
         var rejections = 0
-        var nudged = false
-
-        for _ in 0..<maxSteps {
-            let reply = try await send(.planner, Self.plannerPrompt, messages, Self.tools, nil)
-            messages.append(ClaudeAPI.Message(role: "assistant", content: .array(reply.content)))
-
-            let calls = reply.content.filter { $0["type"]?.string == "tool_use" }
-            if calls.isEmpty {
-                guard !nudged else { throw AgentError.noPlan }
-                nudged = true
-                messages.append(.user("Please call propose_session with your plan."))
-                continue
-            }
-
-            var results: [JSONValue] = []
-            var finished: Result?
-            for call in calls {
-                let id = call["id"]?.string ?? ""
-                let input = call["input"] ?? .object([:])
-                var output: String
-                var isError = false
-
-                switch call["name"]?.string {
+        let loop = ToolLoop<Result>(send: { try await send(.planner, Self.plannerPrompt, $0, Self.tools, nil) },
+                                    maxSteps: maxSteps, nudge: "Please call propose_session with your plan.")
+        do {
+            return try await loop.run(first: "My task: \(task)") { name, input in
+                switch name {
                 case "list_installed_apps":
                     await env.progress("Looking at your apps…")
-                    output = await env.installedApps().map { "\($0.name) (\($0.bundleID))" }.joined(separator: "\n")
+                    return .init(output: await env.installedApps().map { "\($0.name) (\($0.bundleID))" }.joined(separator: "\n"))
                 case "get_blocklist":
                     let config = await env.blockConfig()
-                    output = "Always-blocked apps: \(config.apps.map(\.name).joined(separator: ", "))\nAlways-blocked websites: \(config.websites.joined(separator: ", "))"
+                    return .init(output: "Always-blocked apps: \(config.apps.map(\.name).joined(separator: ", "))\nAlways-blocked websites: \(config.websites.joined(separator: ", "))")
                 case "get_focus_history":
                     await env.progress("Checking your focus history…")
-                    output = await env.focusSummary()
+                    return .init(output: await env.focusSummary())
                 case "ask_user":
-                    if questions >= maxQuestions {
-                        output = "You've asked enough questions. Propose a plan now with what you know."
-                        isError = true
-                    } else {
-                        questions += 1
-                        output = await env.ask(question: input["question"]?.string ?? "", options: input["options"]?.strings ?? [])
+                    guard questions < maxQuestions else {
+                        return .init(output: "You've asked enough questions. Propose a plan now with what you know.", isError: true)
                     }
+                    questions += 1
+                    return .init(output: await env.ask(question: input["question"]?.string ?? "", options: input["options"]?.strings ?? []))
                 case "propose_session":
                     let config = await env.blockConfig()
-                    let installed = await env.installedApps()
-                    let proposed = Self.plan(from: input, task: task, installed: installed)
+                    let proposed = Self.plan(from: input, task: task, installed: await env.installedApps())
                     let (safe, notes) = proposed.enforced(against: config)
                     await env.progress("Checking the plan…")
                     let problems = try await check(task: task, plan: safe, config: config)
                     if problems.isEmpty || rejections >= maxRejections {
-                        finished = Result(plan: safe, notes: notes + problems.map { "Checker: \($0)" },
-                                          rejections: rejections, approvedByChecker: problems.isEmpty)
-                        output = "Plan accepted."
-                    } else {
-                        rejections += 1
-                        await env.progress("Revising the plan…")
-                        output = "The reviewer sent the plan back. Fix these and propose again:\n- " + problems.joined(separator: "\n- ")
-                        isError = true
+                        return .init(output: "Plan accepted.",
+                                     finish: Result(plan: safe, notes: notes + problems.map { "Checker: \($0)" },
+                                                    rejections: rejections, approvedByChecker: problems.isEmpty))
                     }
+                    rejections += 1
+                    await env.progress("Revising the plan…")
+                    return .init(output: "The reviewer sent the plan back. Fix these and propose again:\n- " + problems.joined(separator: "\n- "),
+                                 isError: true)
                 default:
-                    output = "Unknown tool."
-                    isError = true
+                    return .init(output: "Unknown tool.", isError: true)
                 }
-                var result: [String: JSONValue] = ["type": "tool_result", "tool_use_id": .string(id), "content": .string(output)]
-                if isError { result["is_error"] = true }
-                results.append(.object(result))
             }
-            if let finished { return finished }
-            // Every tool result goes back in one message.
-            messages.append(ClaudeAPI.Message(role: "user", content: .array(results)))
+        } catch ToolLoop<Result>.LoopError.noResult {
+            throw AgentError.noPlan
         }
-        throw AgentError.noPlan
     }
 
     /// The checker: reviews a plan against the task and the rules. Returns problems (empty = approved).

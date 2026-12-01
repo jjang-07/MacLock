@@ -4,6 +4,7 @@ import SwiftUI
 /// the daemon refuses changes to them, and the UI disables their controls.
 struct SchedulesSettingsView: View {
     @Environment(SessionStore.self) private var store
+    @Environment(\.openWindow) private var openWindow
     @State private var editing: Schedule?
     @State private var message: String?
 
@@ -41,6 +42,12 @@ struct SchedulesSettingsView: View {
             HStack {
                 Button("Add Schedule…", systemImage: "plus") {
                     editing = Schedule(name: "Focus", weekdays: [2, 3, 4, 5, 6], start: 9 * 60, end: 12 * 60)
+                }
+                if AIService.shared.isReady {
+                    Button("Plan My Week…", systemImage: "sparkles") {
+                        openWindow(id: WindowID.weekPlan)
+                        NSApp.activate()
+                    }
                 }
                 Spacer()
                 if let message {
@@ -89,7 +96,7 @@ private struct ScheduleRow: View {
                     Text(schedule.name).fontWeight(.medium)
                     if locked { Image(systemName: "lock.fill").font(.caption).foregroundStyle(.orange) }
                 }
-                Text("\(ScheduleFormat.days(schedule.weekdays)) · \(ScheduleFormat.time(schedule.start))–\(ScheduleFormat.time(schedule.end))")
+                Text("\(ScheduleFormat.when(schedule)) · \(ScheduleFormat.time(schedule.start))–\(ScheduleFormat.time(schedule.end))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -115,6 +122,10 @@ private struct ScheduleEditor: View {
             TextField("Name", text: $schedule.name)
                 .textFieldStyle(.roundedBorder)
 
+            if schedule.date != nil {
+                Text("Once, on \(ScheduleFormat.when(schedule))").font(.headline)
+                    .help("Planned by the AI. It runs on this day only.")
+            } else {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Days").font(.headline)
                 HStack(spacing: 4) {
@@ -127,6 +138,7 @@ private struct ScheduleEditor: View {
                         .toggleStyle(.button)
                     }
                 }
+            }
             }
 
             HStack(spacing: 16) {
@@ -147,7 +159,7 @@ private struct ScheduleEditor: View {
                     dismiss()
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(schedule.weekdays.isEmpty || schedule.start == schedule.end
+                .disabled((schedule.date == nil && schedule.weekdays.isEmpty) || schedule.start == schedule.end
                           || schedule.name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
@@ -175,6 +187,12 @@ enum ScheduleFormat {
 
     static func shortDay(_ weekday: Int) -> String {
         Calendar.current.veryShortWeekdaySymbols[weekday - 1]
+    }
+
+    /// "Weekdays", or "Tue, Dec 2" for a one-time schedule.
+    static func when(_ schedule: Schedule) -> String {
+        guard let date = schedule.date else { return days(schedule.weekdays) }
+        return Schedule.day(from: date)?.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()) ?? date
     }
 
     static func days(_ weekdays: Set<Int>) -> String {

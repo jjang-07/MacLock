@@ -1,7 +1,8 @@
 import Foundation
 
-/// A recurring lock window, e.g. weekdays 9:00–12:00. The daemon starts (or extends) a session
-/// to cover it. Windows may cross midnight (22:00–01:00 belongs to the day it starts).
+/// A lock window, e.g. weekdays 9:00–12:00, or once on a given day (planned by the AI, M19). The
+/// daemon starts (or extends) a session to cover it. Windows may cross midnight (22:00–01:00
+/// belongs to the day it starts).
 nonisolated struct Schedule: Codable, Equatable, Hashable, Sendable, Identifiable {
     var id = UUID()
     var name: String
@@ -11,15 +12,38 @@ nonisolated struct Schedule: Codable, Equatable, Hashable, Sendable, Identifiabl
     var start: Int
     var end: Int
     var enabled = true
+    /// One-time schedule: the local date ("2026-12-02") it runs on; `weekdays` is ignored.
+    /// nil = repeats every week on `weekdays`.
+    var date: String?
 
     /// Can't be edited, disabled or deleted this long before it starts.
     static let lockLead: TimeInterval = 10 * 60
 
     var durationMinutes: Int { end > start ? end - start : end + 24 * 60 - start }
 
+    private var hasDays: Bool { date != nil || !weekdays.isEmpty }
+
+    /// A one-time schedule whose day is over.
+    func isPast(at now: Date, calendar: Calendar = .current) -> Bool {
+        guard let date, let day = Self.day(from: date, calendar: calendar),
+              let end = calendar.date(byAdding: .minute, value: start + durationMinutes, to: day) else { return false }
+        return end <= now
+    }
+
+    static func dayString(_ date: Date, calendar: Calendar = .current) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    static func day(from string: String, calendar: Calendar = .current) -> Date? {
+        let parts = string.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    }
+
     /// The window covering `date`, if any.
     func activeWindow(at date: Date, calendar: Calendar = .current) -> DateInterval? {
-        guard enabled, start != end, !weekdays.isEmpty else { return nil }
+        guard enabled, start != end, hasDays else { return nil }
         // A window that started yesterday may still be running (crosses midnight).
         for dayOffset in [0, -1] {
             guard let window = window(onDayOf: date, offsetDays: dayOffset, calendar: calendar) else { continue }
@@ -30,7 +54,7 @@ nonisolated struct Schedule: Codable, Equatable, Hashable, Sendable, Identifiabl
 
     /// The next window that starts after `date`, looking a week ahead.
     func nextWindow(after date: Date, calendar: Calendar = .current) -> DateInterval? {
-        guard enabled, start != end, !weekdays.isEmpty else { return nil }
+        guard enabled, start != end, hasDays else { return nil }
         return (0...7).lazy
             .compactMap { window(onDayOf: date, offsetDays: $0, calendar: calendar) }
             .first { $0.start > date }
@@ -45,7 +69,8 @@ nonisolated struct Schedule: Codable, Equatable, Hashable, Sendable, Identifiabl
 
     private func window(onDayOf date: Date, offsetDays: Int, calendar: Calendar) -> DateInterval? {
         guard let day = calendar.date(byAdding: .day, value: offsetDays, to: calendar.startOfDay(for: date)),
-              weekdays.contains(calendar.component(.weekday, from: day)),
+              self.date.map({ $0 == Self.dayString(day, calendar: calendar) })
+                ?? weekdays.contains(calendar.component(.weekday, from: day)),
               let startDate = calendar.date(byAdding: .minute, value: start, to: day),
               let endDate = calendar.date(byAdding: .minute, value: start + durationMinutes, to: day)
         else { return nil }

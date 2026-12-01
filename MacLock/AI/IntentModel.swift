@@ -100,12 +100,7 @@ nonisolated final class AppIntentEnvironment: IntentEnvironment {
 
     func focusSummary() async -> String {
         let records = (try? Data(contentsOf: DaemonPaths.statsFile)).map(FocusRecord.parseLog) ?? []
-        let recent = records.filter { $0.end > Date().addingTimeInterval(-30 * 86400) }
-        guard !recent.isEmpty else { return "No completed sessions in the last 30 days." }
-        let minutes = recent.map { Int($0.duration / 60) }.sorted()
-        let hours = recent.map { Calendar.current.component(.hour, from: $0.start) }
-        let commonHour = Dictionary(grouping: hours, by: { $0 }).max { $0.value.count < $1.value.count }?.key ?? 9
-        return "\(recent.count) sessions in the last 30 days. Median length \(minutes[minutes.count / 2]) min, longest \(minutes.last!) min. Most often started around \(commonHour):00."
+        return FocusPatterns.summary(records: records, now: Date())
     }
 
     func ask(question: String, options: [String]) async -> String {

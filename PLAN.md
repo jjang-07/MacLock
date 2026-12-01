@@ -298,6 +298,13 @@ Notes from M11:
 ### M19 — Deep work planner (AI agent)
 - Multi-step tool use: `get_focus_stats`, `get_calendar_events` (EventKit; Google calendars via Internet Accounts), `get_schedules`, `propose_schedule`. Proposes deep-work blocks around the week's events; each one needs the user's approval. Checked by the checker agent too.
 
+✅ Built and tested live.
+- `Shared/ToolLoop.swift`: the agent loop shared by both agents. `Shared/PlannerAgent.swift`: tools `get_calendar_events`, `get_focus_stats`, `get_schedules`, `propose_focus_blocks`; code checks first (no overlap with real calendar events, 15–240 min, not in the past or over 14 days out, no overlapping blocks, max 12), then the checker model; out of retries, only rule-breaking blocks are dropped.
+- One-time schedules (`Schedule.date`), shown as "Tue, Dec 2" in Settings → Schedules. EventKit access (entitlement + usage text) asked only when planning; event titles are sent only if the user turns that on (default: "busy").
+- "Plan My Week" window (Settings → Schedules): optional goal → proposal list with checkboxes → adds the ticked blocks as schedules.
+- `Shared/FocusPatterns.swift`: aggregate focus summary (lengths, time of day, weekdays) for both agents.
+- First real AI runs (2026-11-30, Anthropic API, Sonnet 5 + Haiku 5.5 checker): Test Connection ✓; weekly review grounded in the real log; session intent asked 2 sensible questions and proposed Word + browser for 30 min (checker approved first time); week planner read 14 events and proposed 12 poster blocks around them (checker approved first time). ~20k tokens total.
+
 ### M20 — Distraction patterns (AI)
 - Log blocked attempts (clock clicks, fn+N, blocked app launches, blocked site visits where detectable). The AI finds patterns, and they feed the weekly review.
 

@@ -59,6 +59,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<key>LSUIElement</key><true/>
 	<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 	<key>NSPrincipalClass</key><string>NSApplication</string>
+	<key>NSCalendarsFullAccessUsageDescription</key><string>MacLock's AI planner reads your calendar to fit focus sessions around your events. Nothing is read unless you ask it to plan your week.</string>
 </dict>
 </plist>
 PLIST
@@ -67,6 +68,6 @@ echo "▸ Signing ($IDENTITY)"
 # Inside-out: daemon first, then the app. Hardened Runtime on both, like the Xcode project.
 codesign --force --options runtime --timestamp=none --sign "$IDENTITY" \
   --identifier com.maclock.daemon "$APP/Contents/MacOS/MacLockDaemon"
-codesign --force --options runtime --timestamp=none --sign "$IDENTITY" "$APP"
+codesign --force --options runtime --timestamp=none --sign "$IDENTITY" --entitlements Resources/MacLock.entitlements "$APP"
 codesign --verify --deep --strict "$APP"
 echo "✓ $APP"

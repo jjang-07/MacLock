@@ -60,7 +60,9 @@ struct AISettingsView: View {
             Section("What gets sent") {
                 SentRow(feature: "Weekly focus review", detail: "Your completed sessions: start and end times, length, and whether a schedule started them.")
                 SentRow(feature: "Plan a session", detail: "What you say you're working on, the names of your installed apps, your blocklist, a summary of recent session lengths, and your answers to its questions.")
-                SentRow(feature: "Calendar planning", detail: "Coming later: event times and titles from the calendars you choose.")
+                SentRow(feature: "Plan my week", detail: "Your calendar events for the next one to two weeks (times only, unless you allow titles below), a summary of when and how long you usually focus, and your schedules.")
+                Toggle("Share calendar event titles with the planner", isOn: $ai.shareEventTitles)
+                    .font(.callout)
                 SentRow(feature: "Blocklist suggestions", detail: "Coming later: names of apps you use and for how long.")
                 Text("Requests go to \(host). If that isn't Anthropic, that service also sees what's sent.")
                     .font(.caption)

@@ -25,6 +25,10 @@ final class AIService {
         didSet { defaults.set(checkerModel, forKey: "ai.checkerModel") }
     }
     static let defaultCheckerModel = "anthropic/claude-haiku-5-5"
+    /// Off by default: the planner sees events only as "busy".
+    var shareEventTitles: Bool {
+        didSet { defaults.set(shareEventTitles, forKey: "ai.shareEventTitles") }
+    }
     private(set) var hasKey: Bool
 
     init() {
@@ -33,6 +37,7 @@ final class AIService {
             baseURL: defaults.string(forKey: "ai.baseURL") ?? ClaudeAPI.Settings.defaults.baseURL,
             model: defaults.string(forKey: "ai.model") ?? ClaudeAPI.Settings.defaults.model)
         checkerModel = defaults.string(forKey: "ai.checkerModel") ?? Self.defaultCheckerModel
+        shareEventTitles = defaults.bool(forKey: "ai.shareEventTitles")
         hasKey = APIKeyStore.read() != nil
     }
 

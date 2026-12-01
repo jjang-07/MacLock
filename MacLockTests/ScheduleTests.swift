@@ -63,3 +63,36 @@ struct ScheduleTests {
         #expect(window == DateInterval(start: date(23, 9), end: date(23, 13)))
     }
 }
+
+struct OneTimeScheduleTests {
+    let calendar: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        return c
+    }()
+    func date(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+    }
+
+    @Test func runsOnlyOnItsDate() {
+        let once = Schedule(name: "Essay", weekdays: [], start: 14 * 60, end: 16 * 60, date: "2026-12-02")
+        #expect(once.activeWindow(at: date(2, 15), calendar: calendar) == DateInterval(start: date(2, 14), end: date(2, 16)))
+        #expect(once.activeWindow(at: date(9, 15), calendar: calendar) == nil)   // same weekday, next week
+        #expect(once.nextWindow(after: date(1, 9), calendar: calendar)?.start == date(2, 14))
+        #expect(once.nextWindow(after: date(3, 9), calendar: calendar) == nil)
+        #expect(!once.isPast(at: date(2, 15), calendar: calendar))
+        #expect(once.isPast(at: date(2, 16), calendar: calendar))
+    }
+
+    @Test func oldConfigsWithoutDatesStillLoad() throws {
+        let json = #"{"id":"B4D394A9-8B5A-4758-954C-97DB74171CB3","name":"Test","weekdays":[5],"start":1008,"end":1010,"enabled":true}"#
+        let s = try JSONDecoder().decode(Schedule.self, from: Data(json.utf8))
+        #expect(s.date == nil && s.weekdays == [5])
+    }
+
+    @Test func dayStringsRoundTrip() {
+        #expect(Schedule.dayString(date(2, 23, 30), calendar: calendar) == "2026-12-02")
+        #expect(Schedule.day(from: "2026-12-02", calendar: calendar) == date(2, 0))
+        #expect(Schedule.day(from: "nope", calendar: calendar) == nil)
+    }
+}
