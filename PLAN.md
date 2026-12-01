@@ -305,6 +305,8 @@ Notes from M11:
 - `Shared/FocusPatterns.swift`: aggregate focus summary (lengths, time of day, weekdays) for both agents.
 - First real AI runs (2026-11-30, Anthropic API, Sonnet 5 + Haiku 5.5 checker): Test Connection ✓; weekly review grounded in the real log; session intent asked 2 sensible questions and proposed Word + browser for 30 min (checker approved first time); week planner read 14 events and proposed 12 poster blocks around them (checker approved first time). ~20k tokens total.
 
+**Save before closing (added with M19):** the confirmation step lists the open apps a session would close. "Close Apps & Lock In" asks them to quit normally (so they can ask to save) and starts the session once they've all closed; the waiting state lives in `SessionStore`, so it survives the popover closing when a save dialog takes focus. The popover offers Cancel or Lock In Anyway; waiting gives up after 3 minutes. At session start, the force-quit fallback is now 15 s (was 2 s). Live test (`Spikes/m19_save_test.sh` with a stand-in app that takes 8 s to quit): the session waited, then started once the app closed normally.
+
 ### M20 — Distraction patterns (AI)
 - Log blocked attempts (clock clicks, fn+N, blocked app launches, blocked site visits where detectable). The AI finds patterns, and they feed the weekly review.
 

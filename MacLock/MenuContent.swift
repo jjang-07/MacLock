@@ -9,6 +9,8 @@ struct MenuContent: View {
         VStack(alignment: .leading, spacing: 14) {
             if store.isActive {
                 ActiveSessionView()
+            } else if store.pending != nil {
+                PendingStartView()
             } else {
                 if store.helperStatus != .ready { HelperStatusView() }
                 StartSessionView()
@@ -59,7 +61,7 @@ private struct StartSessionView: View {
     var body: some View {
         if let minutes = pendingMinutes {
             ConfirmStartView(minutes: minutes) {
-                store.start(duration: .seconds(minutes * 60))
+                store.startAfterClosingApps(.duration(minutes * 60))
                 pendingMinutes = nil
             } onCancel: {
                 pendingMinutes = nil
@@ -132,6 +134,11 @@ private struct ConfirmStartView: View {
                 Label("Until \(ends.formatted(date: .omitted, time: .shortened))", systemImage: "clock")
             }
             .font(.callout)
+            let closing = store.appsToClose(for: .duration(minutes * 60)).compactMap(\.localizedName)
+            if !closing.isEmpty {
+                Label("Closes now: \(closing.joined(separator: ", ")). Each app will ask you to save first.", systemImage: "xmark.app")
+                    .font(.callout)
+            }
             Text("You can't end it early. If this is a misclick, you'll have \(Int(Session.undoWindow)) seconds to undo it.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -139,7 +146,7 @@ private struct ConfirmStartView: View {
                 Button("Cancel", role: .cancel, action: onCancel)
                     .keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Lock In", action: onConfirm)
+                Button(closing.isEmpty ? "Lock In" : "Close Apps & Lock In", action: onConfirm)
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
             }
@@ -238,5 +245,30 @@ private struct StatsFooter: View {
         .font(.caption)
         .foregroundStyle(.secondary)
         .monospacedDigit()
+    }
+}
+
+/// Waiting for apps to quit before the session starts (they may be asking to save).
+struct PendingStartView: View {
+    @Environment(SessionStore.self) private var store
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Closing apps before you lock in…").font(.headline)
+            }
+            if let pending = store.pending {
+                Text("Waiting for \(pending.waitingFor.joined(separator: ", ")). If an app asks, save your work; the session starts as soon as they've all closed.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            HStack {
+                Button("Cancel", role: .cancel) { store.cancelPending() }
+                Spacer()
+                Button("Lock In Anyway") { store.startPendingNow() }
+                    .help("Start now. Apps still open are closed by force after 15 seconds.")
+            }
+        }
     }
 }

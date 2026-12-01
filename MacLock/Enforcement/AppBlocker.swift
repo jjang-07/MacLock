@@ -3,7 +3,8 @@ import os
 
 /// Closes blocklisted apps during a session (and, for a session planned around a task, every
 /// app it doesn't need).
-/// - Already running at session start: asked to quit (so they can save), force-quit after 2s.
+/// - Already running at session start: asked to quit (so they can save), force-quit after 15 s.
+///   (Normally they're already closed: the confirmation step asks them to quit before locking in.)
 /// - Launched during the session: force-quit immediately, before a window can show.
 final class AppBlocker: Enforcer {
     private static let log = Logger(subsystem: MacLockID.app, category: "AppBlocker")
@@ -55,7 +56,7 @@ final class AppBlocker: Enforcer {
 
         if graceful {
             app.terminate()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
                 if !app.isTerminated { app.forceTerminate() }
             }
         } else {

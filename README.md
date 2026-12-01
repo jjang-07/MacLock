@@ -14,7 +14,7 @@ MacLock started with one habit: clicking the date and time in the menu bar to ch
 | | How |
 |---|---|
 | **Notification Center** | An invisible overlay covers the menu bar clock on every display, including in full screen. The 🌐/fn + N shortcut is swallowed, and a watchdog closes the panel within about 30 ms if it opens any other way. |
-| **Apps** | Blocked apps are force-quit the moment they launch, before their window can appear. Apps that are already open are asked to quit when the session starts. |
+| **Apps** | Blocked apps are force-quit the moment they launch, before their window can appear. Apps that are already open are asked to quit *before* the session starts, so each can ask you to save your work; the session begins once they've closed. |
 | **Websites** | Blocked across the whole system, in every browser, including the `www.` and `m.` versions. |
 | **Notifications** | Do Not Disturb stays on for the whole session. |
 

@@ -171,13 +171,18 @@ struct PlanSessionView: View {
                 Label("\(store.config.websites.count + plan.extraWebsites.count) websites", systemImage: "globe")
                 Label("Until \(ends.formatted(date: .omitted, time: .shortened))", systemImage: "clock")
             }
-            Text("Apps that aren't kept will close now, so save your work first. You can't end the session early; a misclick can be undone within \(Int(Session.undoWindow)) seconds from the menu bar.")
+            let closing = store.appsToClose(for: .plan(plan)).compactMap(\.localizedName)
+            if !closing.isEmpty {
+                Label("Closes now: \(closing.joined(separator: ", ")). Each app will ask you to save first.", systemImage: "xmark.app")
+                    .font(.callout)
+            }
+            Text("You can't end the session early; a misclick can be undone within \(Int(Session.undoWindow)) seconds from the menu bar.")
                 .font(.caption).foregroundStyle(.secondary)
             HStack {
                 Button("Back") { confirming = false }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Lock In") {
-                    store.start(plan: plan)
+                Button(closing.isEmpty ? "Lock In" : "Close Apps & Lock In") {
+                    store.startAfterClosingApps(.plan(plan))
                     confirming = false
                     model.reset()
                     dismissWindow(id: WindowID.plan)

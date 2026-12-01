@@ -66,6 +66,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 Logger(subsystem: MacLockID.app, category: "Debug").notice("Undo at \(undoAfter)s (app saw \(before)s left): \(undone ? "undone" : "refused", privacy: .public)")
             }
         }
+        // `--args -close-then-plan-file /path/plan.json`: like "Close Apps & Lock In" in the plan window.
+        if let path = UserDefaults.standard.string(forKey: "close-then-plan-file"),
+           let data = FileManager.default.contents(atPath: path),
+           let plan = try? JSONDecoder().decode(SessionPlan.self, from: data) {
+            Task {
+                try? await Task.sleep(for: .seconds(2))   // let the first config sync land
+                store.startAfterClosingApps(.plan(plan))
+            }
+        }
         // `--args -plan-file /path/plan.json`: starts a session from a SessionPlan, as "Plan with AI" would.
         if let path = UserDefaults.standard.string(forKey: "plan-file"),
            let data = FileManager.default.contents(atPath: path),
