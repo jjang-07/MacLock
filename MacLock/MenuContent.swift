@@ -221,11 +221,6 @@ private struct ActiveSessionView: View {
                     .frame(maxWidth: .infinity)
                     .monospacedDigit()
             }
-
-            #if DEBUG
-            Button("End session (debug only)", role: .destructive) { store.debugEnd() }
-                .font(.caption)
-            #endif
         }
     }
 }
