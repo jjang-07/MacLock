@@ -9,6 +9,7 @@ final class Supervisor: @unchecked Sendable {   // all state is confined to `que
     private let authority: SessionAuthority
     private let config: ConfigStore
     private let hosts = HostsBlocker()
+    private let proxy = ProxyAllowlist()
     private let queue = DispatchQueue(label: "com.maclock.daemon.supervisor")
     private let log = Logger(subsystem: MacLockID.daemon, category: "Supervisor")
     private var timer: DispatchSourceTimer?
@@ -62,6 +63,11 @@ final class Supervisor: @unchecked Sendable {   // all state is confined to `que
         // which also cleans up a block left behind by a crash.
         if session != nil || tickCount % 5 == 0 || session == nil && hostsWasActive {
             hosts.reconcile(domains: session.map { config.current.websites + $0.extraWebsites } ?? [])
+        }
+        // Allowlist sessions: only their sites load. Otherwise restores the user's proxy settings
+        // (a no-op unless MacLock changed them, so this also cleans up after a crash).
+        if session != nil || tickCount % 5 == 0 || hostsWasActive {
+            proxy.reconcile(allowed: session?.allowedWebsites)
         }
         hostsWasActive = session != nil
 

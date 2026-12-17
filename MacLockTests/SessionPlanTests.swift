@@ -45,3 +45,34 @@ struct SessionPlanTests {
         #expect(session.canUndo(at: start.addingTimeInterval(1)))
     }
 }
+
+struct WebsiteAllowlistTests {
+    @Test func bypassListCoversSubdomainsAndEssentials() {
+        let list = WebsiteAllowlist.bypassList(allowed: ["https://docs.google.com/doc/1", "github.com", "github.com", "not a domain"])
+        #expect(list.prefix(4) == ["docs.google.com", "*.docs.google.com", "github.com", "*.github.com"])
+        #expect(list.contains("*.apple.com") && list.contains("localhost"))
+        #expect(Set(list).count == list.count)
+    }
+
+    @Test func allowsMatchesTheSiteAndItsSubdomainsOnly() {
+        #expect(WebsiteAllowlist.allows("github.com", allowed: ["github.com"]))
+        #expect(WebsiteAllowlist.allows("gist.github.com", allowed: ["github.com"]))
+        #expect(!WebsiteAllowlist.allows("notgithub.com", allowed: ["github.com"]))
+        #expect(!WebsiteAllowlist.allows("reddit.com", allowed: ["github.com"]))
+    }
+
+    @Test func oldPlansDecodeAsBlocklist() throws {
+        let json = #"{"task":"Essay","minutes":50,"extraWebsites":[],"reason":"x"}"#
+        let plan = try JSONDecoder().decode(SessionPlan.self, from: Data(json.utf8))
+        #expect(plan.websiteMode == .blocklist && plan.allowedWebsites.isEmpty)
+        #expect(plan.session(start: .now).allowedWebsites == nil)
+    }
+
+    @Test func allowedSubdomainOfABlockedSiteStaysBlocked() {
+        var plan = SessionPlan(task: "Study", minutes: 50, allowedApps: [], extraWebsites: ["netflix.com"], reason: "",
+                               websiteMode: .allowlist, allowedWebsites: ["music.youtube.com", "wikipedia.org"])
+        plan = plan.enforced(against: BlockConfig(apps: [], websites: ["youtube.com"])).plan
+        #expect(plan.allowedWebsites == ["wikipedia.org"])
+        #expect(plan.extraWebsites.isEmpty)
+    }
+}
