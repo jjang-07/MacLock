@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="300" viewBox="0 0 980 300" role="img" aria-label="The calendar agent">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27325A"/><stop offset="1" stop-color="#121830"/></linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F28C30"/></marker>
+  <marker id="arrowm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A9B3D1"/></marker>
+</defs>
+<rect width="980" height="300" rx="22" fill="url(#bg)"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="36" y="50" font-size="13" fill="#F28C30" font-weight="700" text-anchor="start">THE CALENDAR AGENT</text>
+<text x="36" y="76" font-size="22" fill="#F4F6FB" font-weight="700" text-anchor="start">Notices when your plan breaks, and fixes it with you</text>
+<rect x="31" y="102" width="166" height="140" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<circle cx="57" cy="130" r="13" fill="#F28C30"/><text x="57" y="134.5" font-size="13" fill="#1A1A1A" font-weight="700" text-anchor="middle">1</text>
+<text x="77" y="135" font-size="15.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Watch</text>
+<text x="49" y="172" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">Calendar changes, the</text>
+<text x="49" y="189" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">Mac waking up, and</text>
+<text x="49" y="206" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">every 10 minutes</text>
+<line x1="200" y1="172.0" x2="215" y2="172.0" stroke="#F28C30" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="219" y="102" width="166" height="140" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<circle cx="245" cy="130" r="13" fill="#F28C30"/><text x="245" y="134.5" font-size="13" fill="#1A1A1A" font-weight="700" text-anchor="middle">2</text>
+<text x="265" y="135" font-size="15.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Detect</text>
+<text x="237" y="172" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">A block was missed, or a</text>
+<text x="237" y="189" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">new event now overlaps</text>
+<text x="237" y="206" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">an upcoming block</text>
+<line x1="388" y1="172.0" x2="403" y2="172.0" stroke="#F28C30" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="407" y="102" width="166" height="140" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<circle cx="433" cy="130" r="13" fill="#F28C30"/><text x="433" y="134.5" font-size="13" fill="#1A1A1A" font-weight="700" text-anchor="middle">3</text>
+<text x="453" y="135" font-size="15.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Find slots</text>
+<text x="425" y="172" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">Code finds free times:</text>
+<text x="425" y="189" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">15 min clear of events,</text>
+<text x="425" y="206" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">no clashing blocks</text>
+<line x1="576" y1="172.0" x2="591" y2="172.0" stroke="#F28C30" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="595" y="102" width="166" height="140" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<circle cx="621" cy="130" r="13" fill="#F28C30"/><text x="621" y="134.5" font-size="13" fill="#1A1A1A" font-weight="700" text-anchor="middle">4</text>
+<text x="641" y="135" font-size="15.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Pick</text>
+<text x="613" y="172" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">AI chooses the slot that</text>
+<text x="613" y="189" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">suits your habits and</text>
+<text x="613" y="206" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">says why in a sentence</text>
+<line x1="764" y1="172.0" x2="779" y2="172.0" stroke="#F28C30" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="783" y="102" width="166" height="140" rx="14" fill="#2A3560" stroke="#F28C30" stroke-width="1.2"/>
+<circle cx="809" cy="130" r="13" fill="#F28C30"/><text x="809" y="134.5" font-size="13" fill="#1A1A1A" font-weight="700" text-anchor="middle">5</text>
+<text x="829" y="135" font-size="15.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Ask you</text>
+<text x="801" y="172" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">Notification + menu bar:</text>
+<text x="801" y="189" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">Move It or Skip.</text>
+<text x="801" y="206" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">Your events never move.</text>
+<text x="36" y="278" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">Works with Google, iCloud and Outlook calendars on your Mac. It only ever changes events MacLock added.</text>
+</g>
+</svg>

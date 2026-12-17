@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="372" viewBox="0 0 980 372" role="img" aria-label="How every MacLock agent works">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27325A"/><stop offset="1" stop-color="#121830"/></linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F28C30"/></marker>
+  <marker id="arrowm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A9B3D1"/></marker>
+</defs>
+<rect width="980" height="372" rx="22" fill="url(#bg)"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="36" y="50" font-size="13" fill="#F28C30" font-weight="700" text-anchor="start">HOW EVERY MACLOCK AGENT WORKS</text>
+<text x="36" y="76" font-size="22" fill="#F4F6FB" font-weight="700" text-anchor="start">The AI suggests. Code and you decide.</text>
+<rect x="31" y="104" width="166" height="150" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<circle cx="57" cy="132" r="13" fill="#F28C30"/><text x="57" y="136.5" font-size="13" fill="#1A1A1A" font-weight="700" text-anchor="middle">1</text>
+<text x="77" y="137" font-size="15.5" fill="#F4F6FB" font-weight="700" text-anchor="start">AI proposes</text>
+<text x="49" y="176" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">Claude plans from your</text>
+<text x="49" y="193" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">task, apps, calendar</text>
+<text x="49" y="210" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">and focus habits.</text>
+<line x1="200" y1="179.0" x2="215" y2="179.0" stroke="#F28C30" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="219" y="104" width="166" height="150" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<circle cx="245" cy="132" r="13" fill="#F28C30"/><text x="245" y="136.5" font-size="13" fill="#1A1A1A" font-weight="700" text-anchor="middle">2</text>
+<text x="265" y="137" font-size="15.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Rules in code</text>
+<text x="237" y="176" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">Lengths clamped, your</text>
+<text x="237" y="193" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">blocklist kept, free slots</text>
+<text x="237" y="210" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">computed, junk dropped.</text>
+<line x1="388" y1="179.0" x2="403" y2="179.0" stroke="#F28C30" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="407" y="104" width="166" height="150" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<circle cx="433" cy="132" r="13" fill="#F28C30"/><text x="433" y="136.5" font-size="13" fill="#1A1A1A" font-weight="700" text-anchor="middle">3</text>
+<text x="453" y="137" font-size="15.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Checker AI</text>
+<text x="425" y="176" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">A second model reviews</text>
+<text x="425" y="193" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">the plan and sends it</text>
+<text x="425" y="210" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">back if something&#x27;s off.</text>
+<line x1="576" y1="179.0" x2="591" y2="179.0" stroke="#F28C30" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="595" y="104" width="166" height="150" rx="14" fill="#2A3560" stroke="#F28C30" stroke-width="1.2"/>
+<circle cx="621" cy="132" r="13" fill="#F28C30"/><text x="621" y="136.5" font-size="13" fill="#1A1A1A" font-weight="700" text-anchor="middle">4</text>
+<text x="641" y="137" font-size="15.5" fill="#F4F6FB" font-weight="700" text-anchor="start">You approve</text>
+<text x="613" y="176" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">Every change is a card,</text>
+<text x="613" y="193" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">a toggle or Move It.</text>
+<text x="613" y="210" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">Nothing locks silently.</text>
+<line x1="764" y1="179.0" x2="779" y2="179.0" stroke="#F28C30" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="783" y="104" width="166" height="150" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<circle cx="809" cy="132" r="13" fill="#F28C30"/><text x="809" y="136.5" font-size="13" fill="#1A1A1A" font-weight="700" text-anchor="middle">5</text>
+<text x="829" y="137" font-size="15.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Locked in</text>
+<text x="801" y="176" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">The root helper checks</text>
+<text x="801" y="193" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">the plan again, then</text>
+<text x="801" y="210" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">enforces it for real.</text>
+<path d="M490.0,258 V280 H114.0 V262" fill="none" stroke="#A9B3D1" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrowm)"/>
+<text x="302.0" y="298" font-size="12" fill="#A9B3D1" font-weight="400" text-anchor="middle">sent back with problems: revise and propose again</text>
+<rect x="36" y="320" width="908" height="34" rx="10" fill="#3A2C24" stroke="#F28C30" stroke-width="1.2"/>
+<g transform="translate(52,326) scale(0.8)"><path d="M4,9 V6 a4,4 0 0 1 8,0 V9" fill="none" stroke="#F28C30" stroke-width="2.2"/><rect x="1" y="9" width="14" height="11" rx="2.5" fill="#F28C30"/></g><text x="76" y="342" font-size="13.5" fill="#F4F6FB" font-weight="600" text-anchor="start">The AI can only make the lock stricter. It can never end a session or unblock anything.</text>
+</g>
+</svg>

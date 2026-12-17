@@ -1,14 +1,79 @@
-# MacLock
+<p align="center">
+  <img src="docs/images/icon.png" width="128" height="128" alt="MacLock icon">
+</p>
 
-**A macOS focus app that locks away your distractions for a set amount of time, and can't be talked out of it.**
+<h1 align="center">MacLock</h1>
 
-Pick a length, or let a schedule start one for you, and MacLock blocks Notification Center, distracting apps and websites, and your notifications until the timer runs out. There's no Stop button. Quitting the app, force-quitting it, or restarting your Mac doesn't end a session.
+<p align="center">
+  <b>A macOS focus app that locks away your distractions, with AI agents that plan your focus around your life.</b><br>
+  It can't be talked out of a session, and its agents can only ever make the lock stricter.
+</p>
 
-MacLock started with one habit: clicking the date and time in the menu bar to check messages, even when nothing was there. So it goes further than most blockers. It covers that clock, the keyboard shortcut, and every other way into Notification Center.
+<p align="center">
+  macOS 26+ · Swift 6 · SwiftUI · Claude agents · EventKit calendars
+</p>
 
 ---
 
-## Features
+Pick a length, let a schedule start one, or tell MacLock what you're working on, and it blocks Notification Center, distracting apps and websites, and your notifications until the timer runs out. There's no Stop button. Quitting the app, force-quitting it, or restarting your Mac doesn't end a session.
+
+MacLock started with one habit: clicking the date and time in the menu bar to check messages, even when nothing was there. It grew into a focus system with five AI agents that tailor sessions to your task, plan deep work around your calendar, repair your plan when life gets in the way, and talk with you about how you focus.
+
+## 🤖 The agents
+
+All AI features are optional, off by default, and run on your own Claude API key.
+
+<p align="center"><img src="docs/images/agents.svg" alt="MacLock's five AI agents and what each reads and does" width="100%"></p>
+
+### Plan a Session
+Say what you're working on, like *"write the intro of my essay in Google Docs,"* and choose how websites work: **block a few sites**, or **only allow the sites this task needs**.
+
+The agent already knows your installed apps (it finds every browser, Dia, Arc and Firefox included), your rules and your focus history, so it asks all its questions **on one page** instead of one at a time. Then it proposes:
+- which apps stay open (everything else closes);
+- which websites to block, or which to allow. In allow-only mode it thinks through what each site needs to load: Google Docs, for example, also needs `accounts.google.com`, `gstatic.com` and `googleapis.com`;
+- how long to lock in.
+
+You edit the plan, then lock in.
+
+### Plan My Week
+Tell it what's coming up, such as *"chem exam Thursday."* It reads every calendar you include, learns when you usually focus, and proposes deep-work blocks around your events, with more of them before the deadline. Tick the ones you want: each becomes a scheduled session, and it can go on your calendar too.
+
+### Calendar Agent
+Plans break. The calendar agent watches for it and helps you recover.
+
+<p align="center"><img src="docs/images/calendar-agent.svg" alt="The calendar agent: watch, detect, find slots, pick, ask you" width="100%"></p>
+
+- **Missed a block?** (Your Mac was asleep or off.) It suggests a make-up time, the same day if possible.
+- **New event on top of a focus block?** It suggests moving the block. Your own events never move.
+- Every suggestion arrives as a notification and a menu bar card with **Move It** / **Skip**.
+
+The free slots are worked out in code, so every suggestion actually fits your calendar. The AI only picks the slot that suits your habits best and explains why in a sentence. With AI off, it still works and suggests the next free slot.
+
+### Assistant
+A chat tab where you can talk to MacLock about anything:
+
+> **You:** How's my focus this week? Block Steam and news sites, and find me a study block tomorrow afternoon around my lecture.
+>
+> **MacLock:** 6h 20m across 8 sessions, with a 4-day streak. Most distractions come in the first 10 minutes, mostly Discord. I've added three cards: block Steam, block 5 news sites, and a study block tomorrow 1:00–3:00 pm, after your lecture.
+
+It can look up your stats and streaks, your distraction patterns, your rules and schedules, your installed apps and your calendar. Changes arrive as cards you **Apply**. It can't unblock anything or end a session.
+
+### Weekly Review
+A short look back at your week (sessions, streaks, what the lock caught you reaching for) with one suggestion that never weakens the lock.
+
+### How every agent stays safe
+
+<p align="center"><img src="docs/images/agent-pipeline.svg" alt="AI proposes, rules in code, checker AI, you approve, locked in" width="100%"></p>
+
+- **A second AI checks the first.** Planners' proposals go to a checker model, which sends back anything that leaves distractions open or blocks something the task needs.
+- **Code has the final word.** Lengths are clamped, your blocklist can't be overridden, made-up apps and domains are dropped, and every suggested time is computed. The root helper checks each plan again before it starts.
+- **Nothing happens without you.** Plans, cards and calendar moves all wait for your tap.
+- **Tested.** An evaluation suite runs the real prompts and agents against 27 scenarios and grades every answer in code; every case passed on the latest runs. See [`Eval/README.md`](Eval/README.md).
+- **Your data:** Settings → AI lists exactly what each agent sends. Your API key stays in your Keychain. Calendar event titles are shared only if you allow it.
+
+---
+
+## 🔒 The lock
 
 ### What a session locks
 | | How |
@@ -26,28 +91,14 @@ MacLock started with one habit: clicking the date and time in the menu bar to ch
 - **Clock-proof.** Changing the system date or time doesn't shorten a session.
 - **Rules can only get stricter mid-session.** You can add apps and websites to block during a session, but you can't remove any. Schedules can't be changed while they're running or within 10 minutes of starting.
 
-### Schedules
-Recurring lock windows, such as *weekdays 9:00–12:00*, or one-time blocks on a specific date. They can run overnight, such as *22:00–01:00*. When a window opens, MacLock starts a session, or extends the one you're in, so a schedule never cuts a session short.
-
-### AI planning (optional, off by default)
-- **Plan a session:** say what you're working on, such as *"write the intro of my essay,"* and choose how to handle websites: **block a few sites** or **only allow some sites**. The AI looks at your apps, browsers and past sessions, asks its questions together on one page, then proposes which apps to keep open (everything else closes), which websites to block or allow (including the domains those sites need to load), and how long to lock in. You edit and approve it.
-- **Plan your week:** tell it what's coming up, such as *"exam Thursday."* The planner reads your calendar for the next week (times only, or titles too if you allow it), looks at when you usually focus, and proposes deep-work blocks around your events. Nothing is scheduled until you pick blocks and add them; each becomes a one-time (or weekly) schedule.
-- **Two AIs, plus rules in code:** a second AI checks every proposal against your task before you see it, and MacLock's own code enforces the limits whatever the AI says. The AI can only make a session stricter; it can never end one or unblock anything.
-- **Assistant:** a chat tab where you can talk to MacLock freely: "how did I focus this week?", "when do I get distracted?", "block news sites", "find time for two study blocks tomorrow." It reads your stats, rules and calendar, and any change it suggests appears as a card you apply. Like every MacLock AI feature, it can only make the lock stricter.
-- **Calendar agent:** see [Calendar](#calendar-optional-off-by-default).
-- **Weekly review:** a short summary of your week's focus with one suggestion.
-- **Your data:** Settings → AI lists exactly what each feature sends. Your API key stays in your Keychain.
-- **Model:** Claude Haiku 5.5 by default for both the planner and the checker.
-- **Tested:** an evaluation suite runs the real prompts and agents against 26 scenarios and grades every answer in code. The final run passed 26 / 26. See [`Eval/README.md`](Eval/README.md).
-
-### Calendar (optional, off by default)
-Works with any calendar on your Mac, including Google, iCloud and Outlook accounts added in System Settings → Internet Accounts. No separate sign-in.
-- **Focus time on your calendar:** each session is logged as an event (stretched if you add time, removed if you undo it), and week-planner blocks are added as events. Titles name the task, or just say "Focus session" if you prefer.
-- **Calendar agent:** watches your calendar and focus blocks. If a block was missed (your Mac was asleep or off) or a new event lands on an upcoming block, it suggests a better time, in a notification and in the menu bar. Free slots are worked out in code, so every suggestion fits your calendar; with AI on, the AI picks the slot that best suits your habits and says why. Nothing moves until you tap **Move It**.
-- MacLock only ever changes events it added itself.
+### Schedules and your calendar
+- **Schedules:** recurring lock windows such as *weekdays 9:00–12:00*, or one-time blocks on a date. They can run overnight. When one opens, MacLock starts a session, or extends the one you're in.
+- **Your week at a glance:** Settings → Schedules shows the next seven days from all your calendars, in their own colors, with your focus blocks on top. Click any event and choose **Focus During This**.
+- **Every calendar counts:** Google, iCloud and Outlook accounts added on your Mac all work, with no separate sign-in. All calendars are included by default, and you can turn off any that shouldn't count.
+- **Focus time on your calendar:** optionally log each session as an event, and add planner blocks as events. MacLock only ever changes events it added itself.
 
 ### Stats
-Today's, this week's and all-time focus time, your current and longest streaks, and a 14-day chart. MacLock also counts what it blocked (clock clicks, fn + N, blocked apps you tried to open) and shows when in a session you reach for distractions most. The menu bar popover shows a quick summary, such as *Today: 2h 15m · 🔥 4-day streak*.
+Today's, this week's and all-time focus time, your current and longest streaks, and a 14-day chart. MacLock also counts what it blocked (clock clicks, fn + N, blocked apps you tried to open) and shows when in a session you reach for distractions most.
 
 ### Lightweight
 MacLock reacts to system events instead of constantly checking, so it uses about **0% CPU**, even during a session.
@@ -91,32 +142,7 @@ The first time you open MacLock, a short setup guide walks you through these. Yo
 
 ## How it works
 
-```
-┌─────────────── MacLock.app (your user account) ──────────────┐
-│ Menu bar UI · Settings · Stats                                │
-│ Enforcers, active only during a session:                      │
-│   ClockBlocker        invisible overlay over the menu bar     │
-│                       clock on every display                  │
-│   ShortcutBlocker     CGEventTap that swallows 🌐/fn + N       │
-│   NotificationCenter  closes the panel if it opens            │
-│     Watchdog          (Accessibility events)                  │
-│   AppBlocker          force-quits blocked apps as they launch │
-│   FocusController     Do Not Disturb through Shortcuts        │
-└──────────────────────────────┬────────────────────────────────┘
-                               │ XPC (code-signature checked)
-┌──────────────────────────────▼────────────────────────────────┐
-│ MacLockDaemon (root LaunchDaemon, registered via SMAppService) │
-│   Session authority   the only source of truth for sessions;  │
-│                       saved to a root-only file               │
-│   Supervisor          relaunches the app if it's quit,        │
-│                       undoes system-clock changes, runs       │
-│                       schedules                               │
-│   Hosts blocker       keeps the website block in /etc/hosts   │
-│                       during sessions, undoes manual edits    │
-│   Config store        blocklists and schedules, root-owned    │
-│   Stats log           records each completed session          │
-└────────────────────────────────────────────────────────────────┘
-```
+<p align="center"><img src="docs/images/architecture.svg" alt="MacLock.app talks over XPC to a root daemon that owns the session" width="100%"></p>
 
 **The key design choice:** only the root helper decides whether a session is running. The app just asks it and enforces whatever it's told. That's why quitting the app, editing its preferences, or killing its process can't end a session: the helper owns the session and brings the app straight back.
 
@@ -163,7 +189,7 @@ MacLockTests/     Swift Testing suite
 LaunchServices/   launchd plist for the helper
 Eval/             AI evaluation suite and its results
 scripts/          Xcode-free build, test and eval scripts
-docs/             showcase poster brief and build script
+docs/             README diagrams, showcase poster brief and build script
 Spikes/           the experiments used to prove out undocumented macOS behavior
 ```
 

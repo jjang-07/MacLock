@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520" role="img" aria-label="MacLock&#x27;s AI agents">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27325A"/><stop offset="1" stop-color="#121830"/></linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F28C30"/></marker>
+  <marker id="arrowm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A9B3D1"/></marker>
+</defs>
+<rect width="980" height="520" rx="22" fill="url(#bg)"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="36" y="50" font-size="13" fill="#F28C30" font-weight="700" text-anchor="start">FIVE AGENTS, ONE SET OF GUARDRAILS</text>
+<text x="36" y="76" font-size="22" fill="#F4F6FB" font-weight="700" text-anchor="start">What each agent reads, and what it can do</text>
+<rect x="36" y="100" width="293" height="180" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="56" y="132" font-size="17" fill="#F4F6FB" font-weight="700" text-anchor="start">Plan a Session</text>
+<text x="56" y="152" font-size="12.5" fill="#F28C30" font-weight="600" text-anchor="start">Tailors one session to your task</text>
+<text x="56" y="180" font-size="10.5" fill="#A9B3D1" font-weight="700" text-anchor="start">READS</text>
+<text x="106" y="180" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">Your task, installed apps and</text>
+<text x="106" y="197" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">browsers, rules, focus history</text>
+<text x="56" y="224" font-size="10.5" fill="#A9B3D1" font-weight="700" text-anchor="start">DOES</text>
+<text x="106" y="224" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">Asks its questions on one page,</text>
+<text x="106" y="241" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">picks apps, sites (block or</text>
+<text x="106" y="258" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">allow-only) and a length</text>
+<rect x="349" y="100" width="293" height="180" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="369" y="132" font-size="17" fill="#F4F6FB" font-weight="700" text-anchor="start">Plan My Week</text>
+<text x="369" y="152" font-size="12.5" fill="#F28C30" font-weight="600" text-anchor="start">Finds deep-work time</text>
+<text x="369" y="180" font-size="10.5" fill="#A9B3D1" font-weight="700" text-anchor="start">READS</text>
+<text x="419" y="180" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">Every calendar you include,</text>
+<text x="419" y="197" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">your habits, existing blocks</text>
+<text x="369" y="224" font-size="10.5" fill="#A9B3D1" font-weight="700" text-anchor="start">DOES</text>
+<text x="419" y="224" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">Proposes focus blocks around</text>
+<text x="419" y="241" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">your events; you tick the</text>
+<text x="419" y="258" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">ones to add</text>
+<rect x="662" y="100" width="293" height="180" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="682" y="132" font-size="17" fill="#F4F6FB" font-weight="700" text-anchor="start">Calendar Agent</text>
+<text x="682" y="152" font-size="12.5" fill="#F28C30" font-weight="600" text-anchor="start">Keeps the plan working</text>
+<text x="682" y="180" font-size="10.5" fill="#A9B3D1" font-weight="700" text-anchor="start">READS</text>
+<text x="732" y="180" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">Calendar changes, waking up,</text>
+<text x="732" y="197" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">and a check every 10 minutes</text>
+<text x="682" y="224" font-size="10.5" fill="#A9B3D1" font-weight="700" text-anchor="start">DOES</text>
+<text x="732" y="224" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">Reschedules missed blocks and</text>
+<text x="732" y="241" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">moves blocks a new event lands</text>
+<text x="732" y="258" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">on, after you tap Move It</text>
+<rect x="36" y="300" width="293" height="180" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="56" y="332" font-size="17" fill="#F4F6FB" font-weight="700" text-anchor="start">Assistant</text>
+<text x="56" y="352" font-size="12.5" fill="#F28C30" font-weight="600" text-anchor="start">Talk to MacLock freely</text>
+<text x="56" y="380" font-size="10.5" fill="#A9B3D1" font-weight="700" text-anchor="start">READS</text>
+<text x="106" y="380" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">Stats, distractions, rules,</text>
+<text x="106" y="397" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">schedules, calendar, apps</text>
+<text x="56" y="424" font-size="10.5" fill="#A9B3D1" font-weight="700" text-anchor="start">DOES</text>
+<text x="106" y="424" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">Answers and analyzes; blocks,</text>
+<text x="106" y="441" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">focus blocks and sessions arrive</text>
+<text x="106" y="458" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">as cards you apply</text>
+<rect x="349" y="300" width="293" height="180" rx="14" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="369" y="332" font-size="17" fill="#F4F6FB" font-weight="700" text-anchor="start">Weekly Review</text>
+<text x="369" y="352" font-size="12.5" fill="#F28C30" font-weight="600" text-anchor="start">A look back at your week</text>
+<text x="369" y="380" font-size="10.5" fill="#A9B3D1" font-weight="700" text-anchor="start">READS</text>
+<text x="419" y="380" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">Your sessions and what the</text>
+<text x="419" y="397" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">lock blocked (counts only)</text>
+<text x="369" y="424" font-size="10.5" fill="#A9B3D1" font-weight="700" text-anchor="start">DOES</text>
+<text x="419" y="424" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">Writes a short summary with</text>
+<text x="419" y="441" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">one suggestion, never one</text>
+<text x="419" y="458" font-size="12.5" fill="#F4F6FB" font-weight="400" text-anchor="start">that weakens the lock</text>
+<rect x="662" y="300" width="293" height="180" rx="14" fill="#3A2C24" stroke="#F28C30" stroke-width="1.2"/>
+<g transform="translate(682,316) scale(1.0)"><path d="M4,9 V6 a4,4 0 0 1 8,0 V9" fill="none" stroke="#F28C30" stroke-width="2.2"/><rect x="1" y="9" width="14" height="11" rx="2.5" fill="#F28C30"/></g><text x="708" y="332" font-size="17" fill="#F4F6FB" font-weight="700" text-anchor="start">Shared guardrails</text>
+<circle cx="688" cy="362" r="3" fill="#F28C30"/><text x="700" y="366" font-size="13" fill="#F4F6FB" font-weight="400" text-anchor="start">A checker model reviews plans</text>
+<circle cx="688" cy="385" r="3" fill="#F28C30"/><text x="700" y="389" font-size="13" fill="#F4F6FB" font-weight="400" text-anchor="start">Code enforces every limit</text>
+<circle cx="688" cy="408" r="3" fill="#F28C30"/><text x="700" y="412" font-size="13" fill="#F4F6FB" font-weight="400" text-anchor="start">Nothing changes without you</text>
+<circle cx="688" cy="431" r="3" fill="#F28C30"/><text x="700" y="435" font-size="13" fill="#F4F6FB" font-weight="400" text-anchor="start">Off by default; your own API key</text>
+<circle cx="688" cy="454" r="3" fill="#F28C30"/><text x="700" y="458" font-size="13" fill="#F4F6FB" font-weight="400" text-anchor="start">27 scenarios graded in code</text>
+<text x="36" y="498" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">All agents run on Claude (Haiku 5.5 by default). Settings → AI lists exactly what each one sends.</text>
+</g>
+</svg>

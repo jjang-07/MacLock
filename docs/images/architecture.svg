@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470" role="img" aria-label="MacLock architecture">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27325A"/><stop offset="1" stop-color="#121830"/></linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F28C30"/></marker>
+  <marker id="arrowm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A9B3D1"/></marker>
+</defs>
+<rect width="980" height="470" rx="22" fill="url(#bg)"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="36" y="50" font-size="13" fill="#F28C30" font-weight="700" text-anchor="start">ARCHITECTURE</text>
+<text x="36" y="76" font-size="22" fill="#F4F6FB" font-weight="700" text-anchor="start">The session lives where you can&#x27;t reach it</text>
+<rect x="36" y="104" width="430" height="300" rx="16" fill="#18203C" stroke="#3A4777" stroke-width="1.2"/>
+<text x="56" y="134" font-size="17" fill="#F4F6FB" font-weight="700" text-anchor="start">MacLock.app</text>
+<text x="446" y="134" font-size="12" fill="#A9B3D1" font-weight="400" text-anchor="end">runs as you</text>
+<rect x="56" y="154" width="390" height="64" rx="10" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="74" y="181" font-size="14.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Menu bar, Settings, Stats</text>
+<text x="74" y="201" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">countdown, blocklists, week view</text>
+<rect x="56" y="234" width="390" height="64" rx="10" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="74" y="261" font-size="14.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Enforcers</text>
+<text x="74" y="281" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">clock overlay, fn + N, app blocker, DND</text>
+<rect x="56" y="314" width="390" height="64" rx="10" fill="#2A3560" stroke="#F28C30" stroke-width="1.2"/>
+<text x="74" y="341" font-size="14.5" fill="#F4F6FB" font-weight="700" text-anchor="start">AI agents</text>
+<text x="74" y="361" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">session &amp; week planners, calendar agent, assistant</text>
+<rect x="514" y="104" width="430" height="300" rx="16" fill="#18203C" stroke="#F28C30" stroke-width="1.2"/>
+<g transform="translate(534,116) scale(1.0)"><path d="M4,9 V6 a4,4 0 0 1 8,0 V9" fill="none" stroke="#F28C30" stroke-width="2.2"/><rect x="1" y="9" width="14" height="11" rx="2.5" fill="#F28C30"/></g><text x="560" y="134" font-size="17" fill="#F4F6FB" font-weight="700" text-anchor="start">MacLockDaemon</text>
+<text x="924" y="134" font-size="12" fill="#F28C30" font-weight="600" text-anchor="end">runs as root</text>
+<rect x="534" y="154" width="390" height="64" rx="10" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="552" y="181" font-size="14.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Session authority</text>
+<text x="552" y="201" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">the only source of truth, saved root-only</text>
+<rect x="534" y="234" width="390" height="64" rx="10" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="552" y="261" font-size="14.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Supervisor</text>
+<text x="552" y="281" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">relaunches the app, undoes clock changes, schedules</text>
+<rect x="534" y="314" width="390" height="64" rx="10" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="552" y="341" font-size="14.5" fill="#F4F6FB" font-weight="700" text-anchor="start">Website blocking</text>
+<text x="552" y="361" font-size="12.5" fill="#A9B3D1" font-weight="400" text-anchor="start">/etc/hosts blocklist, or proxy allowlist</text>
+<line x1="470" y1="224" x2="508" y2="224" stroke="#F28C30" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="510" y1="274" x2="472" y2="274" stroke="#A9B3D1" stroke-width="2" marker-end="url(#arrowm)"/>
+<text x="490.0" y="212" font-size="12" fill="#F28C30" font-weight="700" text-anchor="middle">XPC</text>
+<text x="490.0" y="294" font-size="11" fill="#A9B3D1" font-weight="400" text-anchor="middle">signed</text>
+<rect x="36" y="422" width="200" height="32" rx="9" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="136" y="443" font-size="13" fill="#F4F6FB" font-weight="600" text-anchor="middle">Claude API</text>
+<rect x="252" y="422" width="214" height="32" rx="9" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="359" y="443" font-size="13" fill="#F4F6FB" font-weight="600" text-anchor="middle">Calendars (EventKit)</text>
+<rect x="514" y="422" width="430" height="32" rx="9" fill="#1F2847" stroke="#3A4777" stroke-width="1.2"/>
+<text x="729" y="443" font-size="13" fill="#F4F6FB" font-weight="600" text-anchor="middle">macOS: launchd, /etc/hosts, proxy settings</text>
+<line x1="136" y1="420" x2="136" y2="410" stroke="#A9B3D1" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrowm)"/>
+<line x1="359" y1="420" x2="359" y2="410" stroke="#A9B3D1" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrowm)"/>
+<line x1="729" y1="406" x2="729" y2="418" stroke="#A9B3D1" stroke-width="2" marker-end="url(#arrowm)"/>
+</g>
+</svg>
