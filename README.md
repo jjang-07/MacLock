@@ -27,13 +27,16 @@ MacLock started with one habit: clicking the date and time in the menu bar to ch
 - **Rules can only get stricter mid-session.** You can add apps and websites to block during a session, but you can't remove any. Schedules can't be changed while they're running or within 10 minutes of starting.
 
 ### Schedules
-Recurring lock windows, such as *weekdays 9:00–12:00*. They can run overnight, such as *22:00–01:00*. When a window opens, MacLock starts a session, or extends the one you're in, so a schedule never cuts a session short.
+Recurring lock windows, such as *weekdays 9:00–12:00*, or one-time blocks on a specific date. They can run overnight, such as *22:00–01:00*. When a window opens, MacLock starts a session, or extends the one you're in, so a schedule never cuts a session short.
 
 ### AI planning (optional, off by default)
 - **Plan a session:** say what you're working on, such as *"write the intro of my essay."* The AI looks at your apps and past sessions, may ask a question, then proposes which apps to keep open (everything else closes), how long to lock in, and any extra sites to block. You edit and approve it.
+- **Plan your week:** tell it what's coming up, such as *"exam Thursday."* The planner reads your calendar for the next week (times only, or titles too if you allow it), looks at when you usually focus, and proposes deep-work blocks around your events. Nothing is scheduled until you pick blocks and add them; each becomes a one-time (or weekly) schedule.
 - **Two AIs, plus rules in code:** a second AI checks every proposal against your task before you see it, and MacLock's own code enforces the limits whatever the AI says. The AI can only make a session stricter; it can never end one or unblock anything.
 - **Weekly review:** a short summary of your week's focus with one suggestion.
 - **Your data:** Settings → AI lists exactly what each feature sends. Your API key stays in your Keychain.
+- **Model:** Claude Haiku 5.5 by default for both the planner and the checker.
+- **Tested:** an evaluation suite runs the real prompts and agents against 26 scenarios and grades every answer in code. The final run passed 26 / 26. See [`Eval/README.md`](Eval/README.md).
 
 ### Stats
 Today's, this week's and all-time focus time, your current and longest streaks, and a 14-day chart. MacLock also counts what it blocked (clock clicks, fn + N, blocked apps you tried to open) and shows when in a session you reach for distractions most. The menu bar popover shows a quick summary, such as *Today: 2h 15m · 🔥 4-day streak*.
@@ -114,7 +117,7 @@ Some technical notes:
 - **Website blocking** adds a clearly marked section to `/etc/hosts` during a session and removes it afterwards. MacLock never touches anything outside its markers, and it only ever writes plain, validated domain names there.
 - **Clock-proof timing:** the helper compares the wall clock with a monotonic clock that can't be changed, and shifts the session by any jump it detects.
 
-**Built with:** Swift 6 (strict concurrency) · SwiftUI · AppKit · XPC · launchd / `SMAppService` · CoreGraphics · Accessibility API · Swift Charts · Swift Testing
+**Built with:** Swift 6 (strict concurrency) · SwiftUI · AppKit · XPC · launchd / `SMAppService` · CoreGraphics · Accessibility API · EventKit · Swift Charts · Swift Testing · Claude API
 
 ---
 
@@ -134,16 +137,24 @@ cp -R build/cli/debug/MacLock.app /Applications/    # helpers must run from /App
 
 After the first install, the helper restarts itself whenever you install a new build. `MacLock.xcodeproj` also works if you prefer Xcode.
 
-**Debug builds** add tools for development: an **End session (debug only)** button, and launch options such as `--args -start-seconds 60`. Release builds don't include any of these.
+To run the AI evaluation (uses your saved API key, about 2 cents a run):
+
+```sh
+scripts/eval.sh                 # writes Eval/results-<date>.md
+```
+
+**Debug builds** add tools for development: a 1-minute preset, and launch options such as `--args -start-seconds 60`. Release builds don't include any of these.
 
 ### Project layout
 ```
-MacLock/          menu bar app, settings, and the enforcers (MacLock/Enforcement/)
+MacLock/          menu bar app, settings, the enforcers (MacLock/Enforcement/) and AI features (MacLock/AI/)
 MacLockDaemon/    root helper: sessions, supervisor, website blocking, config, stats
 Shared/           code used by both: models, rules, XPC protocol (all unit-tested)
 MacLockTests/     Swift Testing suite
 LaunchServices/   launchd plist for the helper
-scripts/          Xcode-free build and test scripts
+Eval/             AI evaluation suite and its results
+scripts/          Xcode-free build, test and eval scripts
+docs/             showcase poster brief and build script
 Spikes/           the experiments used to prove out undocumented macOS behavior
 ```
 
@@ -158,7 +169,7 @@ MacLock is designed to make breaking a session **slow and annoying, never effort
 - **Undocumented macOS behavior.** The Notification Center blocking depends on internals that a macOS update could change.
 
 ## Privacy
-Everything stays on your Mac. MacLock has no accounts, no analytics and no network requests. Your blocklists, schedules and stats are stored locally in `/Library/Application Support/MacLock/`.
+Everything stays on your Mac. MacLock has no accounts and no analytics. With AI features off (the default) it makes no network requests; when you turn them on, only what Settings → AI lists is sent to the Claude API, using your own key. Your blocklists, schedules and stats are stored locally in `/Library/Application Support/MacLock/`.
 
 ## If you're ever stuck
 See [`RECOVERY.md`](RECOVERY.md) for how to end a session by hand, remove the website block, or fully uninstall MacLock.
