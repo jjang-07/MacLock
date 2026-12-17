@@ -15,7 +15,7 @@ MacLock started with one habit: clicking the date and time in the menu bar to ch
 |---|---|
 | **Notification Center** | An invisible overlay covers the menu bar clock on every display, including in full screen. The 🌐/fn + N shortcut is swallowed, and a watchdog closes the panel within about 30 ms if it opens any other way. |
 | **Apps** | Blocked apps are force-quit the moment they launch, before their window can appear. Apps that are already open are asked to quit *before* the session starts, so each can ask you to save your work; the session begins once they've closed. |
-| **Websites** | Blocked across the whole system, in every browser, including the `www.` and `m.` versions. |
+| **Websites** | Blocked across the whole system, in every browser, including the `www.` and `m.` versions. A planned session can instead allow *only* the sites the task needs. |
 | **Notifications** | Do Not Disturb stays on for the whole session. |
 
 ### The hard lock
@@ -30,7 +30,7 @@ MacLock started with one habit: clicking the date and time in the menu bar to ch
 Recurring lock windows, such as *weekdays 9:00–12:00*, or one-time blocks on a specific date. They can run overnight, such as *22:00–01:00*. When a window opens, MacLock starts a session, or extends the one you're in, so a schedule never cuts a session short.
 
 ### AI planning (optional, off by default)
-- **Plan a session:** say what you're working on, such as *"write the intro of my essay."* The AI looks at your apps and past sessions, may ask a question, then proposes which apps to keep open (everything else closes), how long to lock in, and any extra sites to block. You edit and approve it.
+- **Plan a session:** say what you're working on, such as *"write the intro of my essay,"* and choose how to handle websites: **block a few sites** or **only allow some sites**. The AI looks at your apps, browsers and past sessions, asks its questions together on one page, then proposes which apps to keep open (everything else closes), which websites to block or allow (including the domains those sites need to load), and how long to lock in. You edit and approve it.
 - **Plan your week:** tell it what's coming up, such as *"exam Thursday."* The planner reads your calendar for the next week (times only, or titles too if you allow it), looks at when you usually focus, and proposes deep-work blocks around your events. Nothing is scheduled until you pick blocks and add them; each becomes a one-time (or weekly) schedule.
 - **Two AIs, plus rules in code:** a second AI checks every proposal against your task before you see it, and MacLock's own code enforces the limits whatever the AI says. The AI can only make a session stricter; it can never end one or unblock anything.
 - **Weekly review:** a short summary of your week's focus with one suggestion.
@@ -114,6 +114,7 @@ The first time you open MacLock, a short setup guide walks you through these. Yo
 
 Some technical notes:
 - **Notification Center has no public API.** MacLock finds the clock with CoreGraphics window-list data and detects the open panel by its window owner and layer. These details are undocumented, so they're re-checked on every macOS release. The findings behind them are in [`Spikes/RESULTS.md`](Spikes/RESULTS.md).
+- **Website allowlist** sessions point every network service's web proxy at a closed local port and list the allowed sites (plus local and Apple addresses) as proxy bypasses, so only those sites load. Your own proxy settings are saved first and restored when the session ends, even after a crash.
 - **Website blocking** adds a clearly marked section to `/etc/hosts` during a session and removes it afterwards. MacLock never touches anything outside its markers, and it only ever writes plain, validated domain names there.
 - **Clock-proof timing:** the helper compares the wall clock with a monotonic clock that can't be changed, and shifts the session by any jump it detects.
 
@@ -164,6 +165,7 @@ Spikes/           the experiments used to prove out undocumented macOS behavior
 MacLock is designed to make breaking a session **slow and annoying, never effortless**. It's not meant to be impossible to break:
 - **You're an admin on your own Mac.** With Terminal and your password you could unload the helper. [`RECOVERY.md`](RECOVERY.md) documents exactly how, for when something has genuinely gone wrong.
 - **Browsers cache connections.** A website added *in the middle of* a session may keep loading in an already-open tab until you quit and reopen the browser. This applies to Chromium-based browsers in particular. Sites on your list when the session starts are blocked right away.
+- **Website allowlist mode relies on the system proxy.** Safari and Chromium browsers (Chrome, Arc, Dia, Brave, Edge) follow it; a browser set to ignore system proxy settings, or an app with its own networking, isn't limited. Other allowed apps that use the system proxy (Spotify, Slack…) need their domains on the list, which the AI tries to include.
 - **Do Not Disturb depends on your Shortcuts.** If you had Do Not Disturb on before a session, it's turned off when the session ends.
 - **Deleting MacLock mid-session** stops the clock and app blocking, but the helper keeps blocking websites until the session would have ended, then cleans up.
 - **Undocumented macOS behavior.** The Notification Center blocking depends on internals that a macOS update could change.
