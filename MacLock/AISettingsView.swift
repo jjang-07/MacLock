@@ -61,7 +61,8 @@ struct AISettingsView: View {
                 SentRow(feature: "Weekly focus review", detail: "Your completed sessions (start and end times, length, whether a schedule started them) and counts of what the lock blocked: clock clicks, fn + N, and which blocked apps you tried to open.")
                 SentRow(feature: "Plan a session", detail: "What you say you're working on, the names of your installed apps, your blocklist, a summary of recent session lengths, and your answers to its questions.")
                 SentRow(feature: "Plan my week", detail: "Your calendar events for the next one to two weeks (times only, unless you allow titles below), a summary of when and how long you usually focus, and your schedules.")
-                Toggle("Share calendar event titles with the planner", isOn: $ai.shareEventTitles)
+                SentRow(feature: "Calendar agent", detail: "When a focus block was missed or now clashes with an event: the block's name and time, a few free time slots, a summary of when you usually focus, and the clashing event's title only if you allow titles below.")
+                Toggle("Share calendar event titles with the planner and calendar agent", isOn: $ai.shareEventTitles)
                     .font(.callout)
                 SentRow(feature: "Blocklist suggestions", detail: "Coming later: names of apps you use and for how long.")
                 Text("Requests go to \(host). If that isn't Anthropic, that service also sees what's sent.")
@@ -70,6 +71,8 @@ struct AISettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .contentMargins(.leading, 12, for: .scrollContent)
+        .frame(maxWidth: 760, alignment: .leading)
     }
 
     private var host: String { URL(string: ai.settings.baseURL)?.host ?? ai.settings.baseURL }

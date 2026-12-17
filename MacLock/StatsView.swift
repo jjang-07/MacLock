@@ -49,7 +49,7 @@ struct StatsView: View {
 
                 ReviewCard()
             }
-            .padding(20)
+            .padding(.horizontal, 32).padding(.top, 12).padding(.bottom, 24)
         }
         .task {
             // Pick up sessions that finish while the tab is open.

@@ -33,7 +33,8 @@ struct BlockingSettingsView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding()
+        .padding(.horizontal, 32)
+        .padding(.top, 12).padding(.bottom, 24)
         .disabled(store.helperStatus != .ready)
     }
 

@@ -8,6 +8,8 @@ struct GeneralSettingsView: View {
             RequirementSections()
         }
         .formStyle(.grouped)
+        .contentMargins(.leading, 12, for: .scrollContent)
+        .frame(maxWidth: 760, alignment: .leading)
     }
 }
 

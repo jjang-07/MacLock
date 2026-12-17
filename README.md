@@ -33,10 +33,18 @@ Recurring lock windows, such as *weekdays 9:00–12:00*, or one-time blocks on a
 - **Plan a session:** say what you're working on, such as *"write the intro of my essay,"* and choose how to handle websites: **block a few sites** or **only allow some sites**. The AI looks at your apps, browsers and past sessions, asks its questions together on one page, then proposes which apps to keep open (everything else closes), which websites to block or allow (including the domains those sites need to load), and how long to lock in. You edit and approve it.
 - **Plan your week:** tell it what's coming up, such as *"exam Thursday."* The planner reads your calendar for the next week (times only, or titles too if you allow it), looks at when you usually focus, and proposes deep-work blocks around your events. Nothing is scheduled until you pick blocks and add them; each becomes a one-time (or weekly) schedule.
 - **Two AIs, plus rules in code:** a second AI checks every proposal against your task before you see it, and MacLock's own code enforces the limits whatever the AI says. The AI can only make a session stricter; it can never end one or unblock anything.
+- **Assistant:** a chat tab where you can talk to MacLock freely: "how did I focus this week?", "when do I get distracted?", "block news sites", "find time for two study blocks tomorrow." It reads your stats, rules and calendar, and any change it suggests appears as a card you apply. Like every MacLock AI feature, it can only make the lock stricter.
+- **Calendar agent:** see [Calendar](#calendar-optional-off-by-default).
 - **Weekly review:** a short summary of your week's focus with one suggestion.
 - **Your data:** Settings → AI lists exactly what each feature sends. Your API key stays in your Keychain.
 - **Model:** Claude Haiku 5.5 by default for both the planner and the checker.
 - **Tested:** an evaluation suite runs the real prompts and agents against 26 scenarios and grades every answer in code. The final run passed 26 / 26. See [`Eval/README.md`](Eval/README.md).
+
+### Calendar (optional, off by default)
+Works with any calendar on your Mac, including Google, iCloud and Outlook accounts added in System Settings → Internet Accounts. No separate sign-in.
+- **Focus time on your calendar:** each session is logged as an event (stretched if you add time, removed if you undo it), and week-planner blocks are added as events. Titles name the task, or just say "Focus session" if you prefer.
+- **Calendar agent:** watches your calendar and focus blocks. If a block was missed (your Mac was asleep or off) or a new event lands on an upcoming block, it suggests a better time, in a notification and in the menu bar. Free slots are worked out in code, so every suggestion fits your calendar; with AI on, the AI picks the slot that best suits your habits and says why. Nothing moves until you tap **Move It**.
+- MacLock only ever changes events it added itself.
 
 ### Stats
 Today's, this week's and all-time focus time, your current and longest streaks, and a 14-day chart. MacLock also counts what it blocked (clock clicks, fn + N, blocked apps you tried to open) and shows when in a session you reach for distractions most. The menu bar popover shows a quick summary, such as *Today: 2h 15m · 🔥 4-day streak*.
