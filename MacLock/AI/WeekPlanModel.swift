@@ -50,11 +50,13 @@ final class WeekPlanModel {
     /// Adds the ticked blocks as schedules. Adding is always allowed, even during a session.
     func addSelected() async -> String? {
         guard let result else { return nil }
-        let chosen = result.blocks.filter { selected.contains($0.id) }.map { $0.schedule() }
+        let blocks = result.blocks.filter { selected.contains($0.id) }
+        let chosen = blocks.map { $0.schedule() }
         guard !chosen.isEmpty else { return nil }
         var config = SessionStore.shared.config
         config.schedules.append(contentsOf: chosen)
         if let refusal = await SessionStore.shared.updateConfig(config) { return refusal }
+        CalendarSync.shared.blocksAdded(zip(chosen, blocks).map { (schedule: $0, start: $1.start, end: $1.end, weekly: $1.repeatWeekly) })
         phase = .added(chosen.count)
         return nil
     }
@@ -66,7 +68,9 @@ nonisolated final class AppPlannerEnvironment: PlannerEnvironment {
 
     func events(from: Date, to: Date) async -> [CalendarEvent] {
         let titles = await AIService.shared.shareEventTitles
-        return await CalendarAccess.shared.events(from: from, to: to, includeTitles: titles)
+        // MacLock's own events (logged sessions, blocks) aren't the user's commitments; existing
+        // blocks reach the planner as schedules instead.
+        return await CalendarAccess.shared.events(from: from, to: to, includeTitles: titles).filter { !$0.isMacLock }
     }
 
     func focusSummary() async -> String {

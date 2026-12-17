@@ -9,53 +9,81 @@ struct SchedulesSettingsView: View {
     @State private var message: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("MacLock starts a session automatically during these times. A schedule can't be changed while it's running or in the 10 minutes before it starts.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Your week").font(.title3.weight(.semibold))
+                        Spacer()
+                        Text("Events from your calendars · \(Image(systemName: "lock.fill")) focus blocks")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    WeekCalendarView(schedules: store.config.schedules) { event in
+                        let cal = Calendar.current
+                        let start = cal.component(.hour, from: event.start) * 60 + cal.component(.minute, from: event.start)
+                        let minutes = Int(event.end.timeIntervalSince(event.start) / 60)
+                        change { $0.schedules.append(Schedule(name: event.title, weekdays: [], start: start, end: (start + minutes) % (24 * 60),
+                                                              date: Schedule.dayString(event.start))) }
+                    }
+                    .frame(height: 480)
+                }
 
-            List {
-                // Re-evaluate locks every few seconds as times pass.
-                TimelineView(.periodic(from: .now, by: 5)) { context in
-                    ForEach(store.config.schedules) { schedule in
-                        ScheduleRow(schedule: schedule, locked: schedule.isLocked(at: context.date)) {
-                            editing = schedule
-                        } onToggle: { enabled in
-                            change { config in
-                                if let i = config.schedules.firstIndex(where: { $0.id == schedule.id }) {
-                                    config.schedules[i].enabled = enabled
-                                }
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Focus blocks").font(.title3.weight(.semibold))
+                        Spacer()
+                        if AIService.shared.isReady {
+                            Button("Plan My Week…", systemImage: "sparkles") {
+                                openWindow(id: WindowID.weekPlan)
+                                NSApp.activate()
                             }
-                        } onDelete: {
-                            change { $0.schedules.removeAll { $0.id == schedule.id } }
                         }
+                        Button("Add Schedule…", systemImage: "plus") {
+                            editing = Schedule(name: "Focus", weekdays: [2, 3, 4, 5, 6], start: 9 * 60, end: 12 * 60)
+                        }
+                        .buttonStyle(.borderedProminent)
                     }
-                }
-            }
-            .listStyle(.bordered)
-            .overlay {
-                if store.config.schedules.isEmpty {
-                    Text("No schedules yet").foregroundStyle(.secondary)
-                }
-            }
+                    Text("MacLock starts a session automatically during these times. A schedule can't be changed while it's running or in the 10 minutes before it starts.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    if let message {
+                        Label(message, systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.red)
+                    }
 
-            HStack {
-                Button("Add Schedule…", systemImage: "plus") {
-                    editing = Schedule(name: "Focus", weekdays: [2, 3, 4, 5, 6], start: 9 * 60, end: 12 * 60)
-                }
-                if AIService.shared.isReady {
-                    Button("Plan My Week…", systemImage: "sparkles") {
-                        openWindow(id: WindowID.weekPlan)
-                        NSApp.activate()
+                    // Re-evaluate locks every few seconds as times pass.
+                    TimelineView(.periodic(from: .now, by: 5)) { context in
+                        VStack(spacing: 0) {
+                            if store.config.schedules.isEmpty {
+                                Text("No focus blocks yet. Add one, plan your week, or click an event above and choose Focus During This.")
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(24)
+                            }
+                            ForEach(Array(store.config.schedules.enumerated()), id: \.element.id) { index, schedule in
+                                if index > 0 { Divider() }
+                                ScheduleRow(schedule: schedule, locked: schedule.isLocked(at: context.date)) {
+                                    editing = schedule
+                                } onToggle: { enabled in
+                                    change { config in
+                                        if let i = config.schedules.firstIndex(where: { $0.id == schedule.id }) {
+                                            config.schedules[i].enabled = enabled
+                                        }
+                                    }
+                                } onDelete: {
+                                    change { $0.schedules.removeAll { $0.id == schedule.id } }
+                                }
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                            }
+                        }
+                        .background(.background.secondary, in: .rect(cornerRadius: 10))
+                        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.separator.opacity(0.5)))
                     }
                 }
-                Spacer()
-                if let message {
-                    Text(message).font(.callout).foregroundStyle(.red)
-                }
             }
+            .padding(.horizontal, 32)
+            .padding(.top, 12).padding(.bottom, 24)
         }
-        .padding()
         .disabled(store.helperStatus != .ready)
         .sheet(item: $editing) { schedule in
             ScheduleEditor(schedule: schedule) { saved in

@@ -80,6 +80,7 @@ final class SessionStore {
     func start(plan: SessionPlan) {
         guard !isActive, !isStarting, helperStatus == .ready else { return }
         isStarting = true
+        CalendarSync.shared.nextTask = plan.task
         Task {
             apply(await daemon.startPlannedSession(plan))
             isStarting = false
@@ -229,6 +230,7 @@ final class SessionStore {
         guard newSession != session else { return }
         let wasActive = session != nil
         session = newSession
+        CalendarSync.shared.sessionChanged(newSession, config: config)
         // Also on changes (e.g. the daemon shifted the session after a clock change), so
         // enforcers that show the time left stay right. Activation is idempotent.
         enforcers.forEach { $0.activate(session: newSession) }
@@ -256,6 +258,7 @@ final class SessionStore {
         ticker = nil
         enforcers.forEach { $0.deactivate() }
         session = nil
+        CalendarSync.shared.sessionChanged(nil, config: config)
         now = Date()
         // The daemon logs the session as it expires; give it a moment.
         Task {

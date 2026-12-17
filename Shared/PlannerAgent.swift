@@ -6,6 +6,8 @@ nonisolated struct CalendarEvent: Equatable, Sendable {
     var start: Date
     var end: Date
     var isAllDay: Bool
+    /// An event MacLock itself added (a logged session or a focus block), not one of the user's.
+    var isMacLock = false
 }
 
 /// A deep-work block the planner proposes: becomes a one-time (or weekly) schedule once approved.

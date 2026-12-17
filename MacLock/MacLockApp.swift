@@ -21,7 +21,7 @@ struct MacLockApp: App {
         Window("MacLock Settings", id: WindowID.settings) {
             SettingsView()
         }
-        .windowResizability(.contentSize)
+        .windowResizability(.contentMinSize)
         .defaultLaunchBehavior(.suppressed)
 
         Window("Plan a Session", id: WindowID.plan) {
@@ -52,6 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         store.connect()
         ReviewStore.shared.startScheduler()
+        CalendarAgentModel.shared.start()
         #if DEBUG
         // `open MacLock.app --args -start-seconds 60` starts a session at launch, for testing.
         let seconds = UserDefaults.standard.integer(forKey: "start-seconds")

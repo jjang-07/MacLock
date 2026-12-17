@@ -17,6 +17,8 @@ struct MenuContent: View {
                     .disabled(store.helperStatus != .ready || store.isStarting)
             }
 
+            AgentSuggestionsView()
+
             StatsFooter()
 
             Divider()
