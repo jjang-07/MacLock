@@ -12,29 +12,32 @@ enum DebugAgentRuns {
         let installed: [BlockConfig.App]
         init(installed: [BlockConfig.App]) { self.installed = installed }
         func installedApps() async -> [BlockConfig.App] { installed }
+        func browsers() async -> [BlockConfig.App] { await InstalledApps.browsers(in: installed) }
         func blockConfig() async -> BlockConfig { await SessionStore.shared.config }
         func focusSummary() async -> String {
             let records = (try? Data(contentsOf: DaemonPaths.statsFile)).map(FocusRecord.parseLog) ?? []
             return FocusPatterns.summary(records: records, now: Date())
         }
-        func ask(question: String, options: [String]) async -> String {
-            let answer = options.first ?? "No preference"
-            DebugAgentRuns.log.notice("Agent asked: \(question, privacy: .public) options: \(options.joined(separator: " | "), privacy: .public) -> answered: \(answer, privacy: .public)")
-            return answer
+        func ask(_ questions: [IntentQuestion]) async -> [String] {
+            questions.map { q in
+                let answer = q.options.first ?? "No preference"
+                DebugAgentRuns.log.notice("Agent asked: \(q.question, privacy: .public) options: \(q.options.joined(separator: " | "), privacy: .public) -> answered: \(answer, privacy: .public)")
+                return answer
+            }
         }
         func progress(_ text: String) async { DebugAgentRuns.log.notice("Agent: \(text, privacy: .public)") }
     }
 
-    static func intent(task: String) async {
+    static func intent(task: String, websiteMode: SessionPlan.WebsiteMode = .blocklist) async {
         let ai = AIService.shared
         let agent = IntentAgent { role, system, messages, tools, schema in
             try await ai.send(system: system, messages, maxTokens: 8000, schema: schema, tools: tools,
                               model: role == .checker ? ai.checkerModel : nil)
         }
         do {
-            let r = try await agent.run(task: task, environment: AutoEnvironment(installed: InstalledApps.scan()))
+            let r = try await agent.run(task: task, websiteMode: websiteMode, environment: AutoEnvironment(installed: InstalledApps.scan()))
             let apps = r.plan.allowedApps.map { $0.map(\.name).joined(separator: ", ") } ?? "(usual blocklist)"
-            log.notice("INTENT RESULT: \(r.plan.minutes) min | keep: \(apps, privacy: .public) | extra sites: \(r.plan.extraWebsites.joined(separator: ", "), privacy: .public) | reason: \(r.plan.reason, privacy: .public) | checker approved: \(r.approvedByChecker) after \(r.rejections) rejection(s) | notes: \(r.notes.joined(separator: " / "), privacy: .public)")
+            log.notice("INTENT RESULT: \(r.plan.minutes) min | keep: \(apps, privacy: .public) | sites (\(r.plan.websiteMode.rawValue, privacy: .public)): \((r.plan.websiteMode == .allowlist ? r.plan.allowedWebsites : r.plan.extraWebsites).joined(separator: ", "), privacy: .public) | reason: \(r.plan.reason, privacy: .public) | checker approved: \(r.approvedByChecker) after \(r.rejections) rejection(s) | notes: \(r.notes.joined(separator: " / "), privacy: .public)")
         } catch {
             log.error("INTENT FAILED: \(error.localizedDescription, privacy: .public)")
         }

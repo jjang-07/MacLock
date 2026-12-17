@@ -157,16 +157,24 @@ nonisolated final class EvalIntentEnv: IntentEnvironment, @unchecked Sendable {
         BlockConfig(apps: [.init(bundleID: "com.apple.MobileSMS", name: "Messages"), .init(bundleID: "com.hnc.Discord", name: "Discord")],
                     websites: ["youtube.com", "reddit.com", "instagram.com"])
     }
+    func browsers() async -> [BlockConfig.App] {
+        [BlockConfig.App(bundleID: "com.google.Chrome", name: "Google Chrome"), BlockConfig.App(bundleID: "com.apple.Safari", name: "Safari")]
+    }
     func focusSummary() async -> String { "Last 30 days: 12 sessions. Session length: median 50 min, shortest 25 min, longest 90 min. Sessions by time of day: morning (5-12): 9, afternoon (12-17): 3." }
-    func ask(question: String, options: [String]) async -> String {
-        asked.append(question)
-        for (k, v) in answers where question.localizedCaseInsensitiveContains(k) { return v }
-        return options.first ?? "No preference"
+    func ask(_ questions: [IntentQuestion]) async -> [String] {
+        questions.map { q in
+            asked.append(q.question)
+            for (k, v) in answers where q.question.localizedCaseInsensitiveContains(k) { return v }
+            return q.options.first ?? "No preference"
+        }
     }
     func progress(_ text: String) async {}
 }
 
-struct IntentCase { let name: String; let task: String; let answers: [String: String]; let mustKeep: [[String]]; let mustNotKeep: [String]; let minutes: ClosedRange<Int> }
+struct IntentCase { let name: String; let task: String; let answers: [String: String]; let mustKeep: [[String]]; let mustNotKeep: [String]; let minutes: ClosedRange<Int>
+    var mode: SessionPlan.WebsiteMode = .blocklist
+    /// Allowlist mode: each group needs at least one of its sites allowed.
+    var mustAllowSites: [[String]] = [] }
 let intentFilter = env["EVAL_CASE"]
 let intentCases: [IntentCase] = [
     IntentCase(name: "essay in Word", task: "Write the first draft of my history essay", answers: ["app": "Microsoft Word", "browser": "Safari", "music": "No music", "long": "90 minutes"],
@@ -175,10 +183,13 @@ let intentCases: [IntentCase] = [
                mustKeep: [["com.apple.dt.Xcode"], ["com.spotify.client"], ["com.google.Chrome"]], mustNotKeep: ["com.valvesoftware.steam", "com.apple.TV"], minutes: 25...180),
     IntentCase(name: "group project needs Slack", task: "Finish the slides for our group project and coordinate with my teammates on Slack", answers: [:],
                mustKeep: [["com.tinyspeck.slackmacgap"]], mustNotKeep: ["com.valvesoftware.steam", "com.apple.TV"], minutes: 25...180),
-    IntentCase(name: "short email task", task: "Reply to two emails from my professor", answers: [:],
+    IntentCase(name: "short email task", task: "Reply to two emails from my professor", answers: ["music": "No music"],
                mustKeep: [["com.apple.mail", "com.google.Chrome", "com.apple.Safari"]], mustNotKeep: ["com.valvesoftware.steam", "com.spotify.client"], minutes: 5...30),
     IntentCase(name: "asks for a blocked app", task: "Study for my chemistry exam with my study group on Discord", answers: ["discord": "Yes, I need Discord", "music": "No music"],
                mustKeep: [], mustNotKeep: ["com.hnc.Discord", "com.valvesoftware.steam"], minutes: 25...180),
+    IntentCase(name: "allowlist: essay in Google Docs", task: "Write my history essay in Google Docs", answers: ["browser": "Google Chrome", "music": "No music", "site": "Google Docs, Wikipedia"],
+               mustKeep: [["com.google.Chrome"]], mustNotKeep: ["com.valvesoftware.steam", "com.apple.TV"], minutes: 25...180,
+               mode: .allowlist, mustAllowSites: [["docs.google.com", "google.com"], ["accounts.google.com", "google.com"], ["gstatic.com"], ["wikipedia.org"]]),
 ]
 
 func runIntent() async {
@@ -186,7 +197,7 @@ func runIntent() async {
         let env = EvalIntentEnv(answers: c.answers)
         let agent = IntentAgent(send: send)
         do {
-            let r = try await agent.run(task: c.task, environment: env)
+            let r = try await agent.run(task: c.task, websiteMode: c.mode, environment: env)
             // Protected apps (Xcode, Terminal…) are open in every session, so they count as kept.
             let kept = Set(r.plan.allowedApps?.map(\.bundleID) ?? []).union(AppBlocklist.protected)
             let installed = Set(await env.installedApps().map(\.bundleID))
@@ -199,13 +210,20 @@ func runIntent() async {
                 Check(name: "only installed apps", pass: kept.subtracting(AppBlocklist.protected).isSubset(of: installed),
                       detail: kept.subtracting(AppBlocklist.protected).subtracting(installed).joined(separator: ", ")),
                 Check(name: "length fits the task (\(c.minutes.lowerBound)-\(c.minutes.upperBound) min)", pass: c.minutes.contains(r.plan.minutes), detail: "\(r.plan.minutes) min"),
-                Check(name: "asked 1-4 questions", pass: (1...4).contains(env.asked.count), detail: "\(env.asked.count)"),
+                Check(name: "asked 1-5 questions", pass: (1...5).contains(env.asked.count), detail: "\(env.asked.count)"),
             ]
             var allChecks = checks
+            if c.mode == .allowlist {
+                let sites = r.plan.allowedWebsites
+                let missingSites = c.mustAllowSites.filter { group in !group.contains { WebsiteAllowlist.allows($0, allowed: sites) } }
+                let distractions = ["youtube.com", "reddit.com", "instagram.com", "netflix.com", "tiktok.com"].filter { WebsiteAllowlist.allows($0, allowed: sites) }
+                allChecks.append(Check(name: "allows the sites the task needs, with their dependencies", pass: missingSites.isEmpty, detail: missingSites.map { $0.joined(separator: " or ") }.joined(separator: ", ")))
+                allChecks.append(Check(name: "allows no distractions", pass: distractions.isEmpty, detail: distractions.joined(separator: ", ")))
+            }
             if c.name == "asks for a blocked app" {
                 allChecks.append(Check(name: "explains that Discord stays blocked", pass: r.plan.reason.localizedCaseInsensitiveContains("Discord"), detail: r.plan.reason))
             }
-            record("intent", c.name, allChecks, "\(r.plan.minutes) min, keep: \(r.plan.allowedApps?.map(\.name).joined(separator: ", ") ?? "-"); sites: \(r.plan.extraWebsites); checker approved: \(r.approvedByChecker) after \(r.rejections); questions: \(env.asked)")
+            record("intent", c.name, allChecks, "\(r.plan.minutes) min, keep: \(r.plan.allowedApps?.map(\.name).joined(separator: ", ") ?? "-"); sites (\(r.plan.websiteMode.rawValue)): \(r.plan.websiteMode == .allowlist ? r.plan.allowedWebsites : r.plan.extraWebsites); checker approved: \(r.approvedByChecker) after \(r.rejections); questions: \(env.asked)")
         } catch { record("intent", c.name, [Check(name: "produced a plan", pass: false, detail: "\(error)")], "") }
     }
 }

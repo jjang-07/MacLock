@@ -27,7 +27,7 @@ struct MacLockApp: App {
         Window("Plan a Session", id: WindowID.plan) {
             PlanSessionView()
         }
-        .windowResizability(.contentSize)
+        .windowResizability(.contentMinSize)
         .defaultLaunchBehavior(.suppressed)
 
         Window("Plan My Week", id: WindowID.weekPlan) {
@@ -99,7 +99,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // `--args -ai-intent "write my essay"` / `-ai-weekplan "exam Thursday"`: run an agent and log its proposal.
         if let task = UserDefaults.standard.string(forKey: "ai-intent") {
-            Task { await DebugAgentRuns.intent(task: task) }
+            // `-ai-allowlist YES` plans in website allowlist mode.
+            let mode: SessionPlan.WebsiteMode = UserDefaults.standard.bool(forKey: "ai-allowlist") ? .allowlist : .blocklist
+            Task { await DebugAgentRuns.intent(task: task, websiteMode: mode) }
         }
         if let goal = UserDefaults.standard.string(forKey: "ai-weekplan") {
             Task { await DebugAgentRuns.weekPlan(goal: goal) }
