@@ -134,6 +134,7 @@ The first time you open MacLock, a short setup guide walks you through these. Yo
 - **Click the blocked clock:** a small note shows how long is left, for example *23 min left — stay focused.*
 - **Choose what to block:** **Settings → Blocking**. Add apps with **Add App…** and websites by typing a domain such as `reddit.com`. Pasting a full URL works too.
 - **Schedules:** **Settings → Schedules → Add Schedule…**
+- **Open at startup:** **Settings → General → Launch MacLock at startup** (off by default)
 - **Stats:** **Settings → Stats**
 
 **Default blocklist:** Messages, FaceTime and Discord; YouTube, Reddit, Instagram, TikTok, X/Twitter and Facebook. You can change all of these between sessions.

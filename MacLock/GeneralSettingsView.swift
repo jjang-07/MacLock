@@ -1,15 +1,65 @@
 import ApplicationServices
+import ServiceManagement
 import SwiftUI
 
-/// What MacLock needs from the Mac, and whether it has it.
+/// Startup behavior, plus what MacLock needs from the Mac and whether it has it.
 struct GeneralSettingsView: View {
     var body: some View {
         Form {
+            StartupSection()
             RequirementSections()
         }
         .formStyle(.grouped)
         .contentMargins(.leading, 12, for: .scrollContent)
         .frame(maxWidth: 760, alignment: .leading)
+    }
+}
+
+/// Opens MacLock at login. macOS owns this setting (it's also in System Settings → Login Items),
+/// so read its status instead of saving a copy that could go stale.
+private struct StartupSection: View {
+    @State private var status = SMAppService.mainApp.status
+    @State private var errorMessage: String?
+
+    var body: some View {
+        Section("Startup") {
+            Toggle(isOn: Binding(get: { status == .enabled }, set: { setEnabled($0) })) {
+                Text("Launch MacLock at startup")
+                Text("Opens in the menu bar when you log in to your Mac.")
+            }
+            if status == .requiresApproval {
+                HStack {
+                    Text("Turned off in System Settings. Allow MacLock under Login Items to use this.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
+                }
+            } else if let errorMessage {
+                Text(errorMessage).font(.caption).foregroundStyle(.red)
+            }
+        }
+        .task {
+            // It can be changed in System Settings while this tab is open.
+            while !Task.isCancelled {
+                status = SMAppService.mainApp.status
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
+    }
+
+    private func setEnabled(_ enabled: Bool) {
+        errorMessage = nil
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+        } catch {
+            errorMessage = "Couldn't change this: \(error.localizedDescription)"
+        }
+        status = SMAppService.mainApp.status
     }
 }
 
